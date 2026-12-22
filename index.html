@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>นิเทศดิจิทัล</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2563eb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f5ee);--soft:light-dark(#4a5560,#a9c4b6);--g:#00a862;--gd:light-dark(#00854e,#3fd08f);--mist:light-dark(#eafaf2,#0e2419);--line:light-dark(#dfe8e3,#1f3a2c);--card:light-dark(#ffffff,#0b1d14);--warn:light-dark(#b45309,#f0b35a);--wbg:light-dark(#fff1dc,#3a2a10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'IBM Plex Sans Thai',Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.2}h1{font-size:clamp(24px,4vw,34px)}h2{font-size:21px}h3{font-size:17px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px}
+button.pri{background:var(--g);border-color:var(--g);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+select,input,textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px;width:100%}
+a{color:var(--gd)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+nav.side{background:var(--mist);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{font-weight:700;font-size:20px;padding:4px 10px 14px;display:flex;gap:10px;align-items:center}
+.dot{width:28px;height:28px;border-radius:8px;background:var(--g);display:grid;place-items:center;color:#fff;font-size:15px}
+nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:var(--ink);text-decoration:none;min-height:44px}
+nav a.on{background:var(--g);color:#fff;font-weight:600}
+nav a svg{width:20px;height:20px;flex:none}
+.role{margin-top:auto;padding-top:12px;font-size:14px;color:var(--soft)}
+main{padding:24px clamp(16px,3vw,40px) 110px;max-width:1240px;width:100%}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.top p{margin:4px 0 0;color:var(--soft)}
+.sample{font-size:13px;color:var(--soft)}
+.banner{background:var(--mist);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:16px}
+.banner.w{background:var(--wbg);color:var(--warn)}
+nav.bottom{display:none}
+@media(max-width:860px){.shell{grid-template-columns:1fr}nav.side{display:none}
+nav.bottom{display:flex;overflow-x:auto;position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:9}
+nav.bottom a{flex:1 0 68px;flex-direction:column;gap:2px;font-size:13px;padding:6px 2px;justify-content:center}
+nav.bottom a.on{background:var(--mist);color:var(--gd)}
+.mrole{display:block!important}}
+.mrole{display:none}
+</style>
+<div class="shell">
+<nav class="side" id="side" aria-label="เมนูหลัก"></nav>
+<main>
+<div class="top">
+<div><h1 id="ttl">หน้าแรก</h1><p id="sub"></p></div>
+<div class="mrole" id="mrole" style="width:250px"></div>
+</div>
+<div class="banner" id="banner">กำลังเชื่อมต่อ…</div>
+<div id="view"></div>
+<p class="sample" style="margin-top:32px" id="foot"></p>
+</main>
+</div>
+<nav class="bottom" id="bot" aria-label="เมนูหลัก"></nav>
+
+<style>
+.band{background:var(--g);color:#fff;border-radius:16px;padding:22px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px;margin-bottom:22px}
+.band b{display:block;font-size:32px;line-height:1.1}
+.band span{font-size:14px;opacity:.92}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-bottom:18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.box h2,.box h3{margin-bottom:12px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.row:last-child{border-bottom:0}
+.muted{color:var(--soft);font-size:14px}
+.bar{height:12px;background:var(--mist);border-radius:6px;overflow:hidden;flex:1}
+.bar i{display:block;height:100%;background:var(--g);border-radius:6px}
+.bar i.b{background:light-dark(#9fb3a8,#4d6b5b)}
+.pill{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--mist);white-space:nowrap}
+.pill.w{background:var(--wbg);color:var(--warn)}
+.pill.ok{background:var(--g);color:#fff}
+.form{display:grid;gap:14px}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+label{font-size:14px;color:var(--soft);display:block;margin-bottom:4px}
+.rate{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.seg{display:flex;gap:4px}.seg button{min-width:44px;padding:0}
+@media(max-width:600px){.rate{grid-template-columns:minmax(0,1fr)}.seg button{flex:1}}
+.seg button.on{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
+.rank{display:grid;grid-template-columns:28px minmax(0,1fr) 60px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.rank em{font-style:normal;font-weight:700;color:var(--gd)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90vw}
+.toast.on{opacity:1}
+.cmp{display:grid;grid-template-columns:70px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.post{padding:14px 0;border-bottom:1px solid var(--line)}
+.post p,.pre{margin:6px 0 0;white-space:pre-wrap}
+.post img,.thumb{max-width:100%;max-height:300px;border-radius:10px;margin-top:8px;display:block}
+.files a{display:block;padding:4px 0;overflow-wrap:anywhere}
+details.s{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}
+details.s>summary{cursor:pointer;font-weight:600;min-height:28px}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.alert:last-child{border-bottom:0}
+.alert b{color:var(--warn);flex:none}
+.work{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 12px;font-size:15px}
+@media(max-width:600px){.kv{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style id="theme">
+:root{--bg:light-dark(#f5f7ff,#0b1020);--ink:light-dark(#1b1f3b,#eef0ff);--soft:light-dark(#596082,#aab0d6);--g:#2563eb;--gd:light-dark(#1d4ed8,#93b4ff);--pk:#db2777;--pkd:light-dark(#be185d,#f9a8d4);--mist:light-dark(#eef3ff,#161c36);--line:light-dark(#e1e6f6,#283055);--card:light-dark(#ffffff,#121833);--grad:linear-gradient(120deg,#2563eb,#7c3aed 55%,#db2777)}
+body{background:radial-gradient(900px 420px at 100% -80px,color-mix(in srgb,var(--pk) 12%,transparent),transparent 70%),radial-gradient(800px 400px at 20% -120px,color-mix(in srgb,var(--g) 12%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
+:focus-visible{outline-color:var(--pk)}
+h1{background:linear-gradient(90deg,var(--gd),var(--pkd));-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:4px}
+nav.side{background:linear-gradient(180deg,color-mix(in srgb,var(--g) 9%,var(--card)),color-mix(in srgb,var(--pk) 9%,var(--card)));border-right-color:color-mix(in srgb,var(--g) 14%,var(--line))}
+.dot{background:var(--grad);box-shadow:0 4px 12px color-mix(in srgb,var(--pk) 30%,transparent)}
+nav a:hover{background:color-mix(in srgb,var(--g) 8%,transparent)}
+nav a.on{background:var(--grad);box-shadow:0 6px 16px color-mix(in srgb,var(--g) 28%,transparent)}
+nav a.on svg{color:#fff!important}
+nav a[href="#home"] svg{color:#2563eb}nav a[href="#needs"] svg{color:#7c3aed}nav a[href="#plan"] svg{color:#0891b2}nav a[href="#observe"] svg{color:#db2777}nav a[href="#track"] svg{color:#ea580c}nav a[href="#folio"] svg{color:#059669}nav a[href="#plc"] svg{color:#e11d48}
+nav.bottom a.on{background:color-mix(in srgb,var(--pk) 10%,var(--card));color:var(--pkd)}
+.banner{background:color-mix(in srgb,var(--g) 8%,var(--card));border-color:color-mix(in srgb,var(--g) 20%,var(--line))}
+.band{background:var(--grad);box-shadow:0 10px 28px color-mix(in srgb,#7c3aed 25%,transparent)}
+.band>div{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 14px}
+.box{border-color:color-mix(in srgb,var(--g) 10%,var(--line));box-shadow:0 4px 18px color-mix(in srgb,var(--g) 7%,transparent);border-top:3px solid var(--g)}
+.grid>.box:nth-child(even),.grid>form.box:nth-child(even){border-top-color:var(--pk)}
+.box h2{color:var(--gd)}.grid>.box:nth-child(even) h2{color:var(--pkd)}
+button.pri{background:var(--grad);border-color:transparent;box-shadow:0 4px 12px color-mix(in srgb,var(--g) 25%,transparent)}
+button.pri:hover{filter:brightness(1.07)}
+button:not(.pri):hover{border-color:color-mix(in srgb,var(--g) 40%,var(--line))}
+.seg button.on{background:var(--pk);border-color:var(--pk)}
+.bar{background:color-mix(in srgb,var(--g) 9%,var(--card))}
+.bar i{background:linear-gradient(90deg,#2563eb,#db2777)}
+.bar i.b{background:light-dark(#c5cbe6,#4a5282)}
+.pill{background:color-mix(in srgb,var(--g) 10%,var(--card));color:var(--gd)}
+.pill.ok{background:light-dark(#d1fae5,#064e3b);color:light-dark(#065f46,#a7f3d0);font-weight:600}
+.rank em{color:var(--pkd)}
+details.s{border-color:color-mix(in srgb,var(--pk) 18%,var(--line))}
+details.s>summary{color:var(--gd)}
+.lvl{color:var(--pkd)}
+a{color:var(--gd)}
+</style>
+<div class="toast" id="toast" role="status"></div>
+<div id="printArea"></div>
+<style>
+#printArea{display:none}
+.sigwrap{background:#fff;border:1px dashed var(--line);border-radius:12px;max-width:440px}
+#sigpad{display:block;width:100%;aspect-ratio:3/1;touch-action:none;cursor:crosshair}
+label.btnlike{display:inline-flex;align-items:center;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer;font-size:16px;color:var(--ink)}
+img.logoprev{height:72px;max-width:160px;object-fit:contain;display:block;background:#fff;border-radius:8px;padding:4px;margin:6px 0}
+.brand img{height:32px;width:32px;object-fit:contain;border-radius:6px;background:#fff}
+img.sigimg{background:#fff;border-radius:8px;height:64px;max-width:220px;object-fit:contain;display:block;margin-top:6px}
+.lvl{font-weight:700;color:var(--gd)}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block}html,body{background:#fff!important;color:#000}}
+</style>
+
+<script>
+{
+const K=['ออกแบบการเรียนรู้จากข้อมูลดิจิทัล','วางแผนการจัดการเรียนรู้เชิงรุก','ดำเนินการเรียนรู้เชิงรุกแบบผสมผสาน','ประเมินผลลัพธ์และพัฒนาต่อเนื่อง'];
+const KS=['ออกแบบจากข้อมูล','วางแผนเชิงรุก','ดำเนินการผสมผสาน','ประเมินผลลัพธ์'];
+const SATQ=['ได้ข้อมูลย้อนกลับที่นำไปใช้ได้จริง','การนิเทศตรงกับความต้องการของฉัน','ฉันพึงพอใจต่อการนิเทศครั้งนี้'];
+const LV=['เก่ง','กลาง','อ่อน'];
+const SUPS=['ผู้อำนวยการ','รองผู้อำนวยการ','หัวหน้ากลุ่มสาระ','หัวหน้างานวิชาการ'];
+const TAGS=['แลกเปลี่ยน','แนวปฏิบัติที่ดี','คลังสื่อ','บันทึกประชุม PLC'];
+const ICON={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',needs:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',plan:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',observe:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',track:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',folio:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',plc:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'};
+const VIEWS={admin:[['home','หน้าแรก','หน้าแรก'],['needs','วิเคราะห์ความต้องการ','วิเคราะห์'],['plan','แผนนิเทศ','แผน'],['observe','สังเกตการสอน','สังเกต'],['track','ติดตามและรายงาน','ติดตาม'],['folio','แฟ้มครู','แฟ้ม'],['plc','ห้อง PLC','PLC']],teacher:[['home','หน้าแรก','หน้าแรก'],['needs','ประเมินตนเอง','ประเมิน'],['plan','นัดและแผนพัฒนา','นัด'],['track','ผลของฉัน','ผล'],['folio','แฟ้มของฉัน','แฟ้ม'],['plc','ห้อง PLC','PLC']]};
+const SUB={home:'ภาพรวมการนิเทศภายใน',needs:'ขั้นที่ 1 วิเคราะห์ความต้องการเชิงข้อมูลดิจิทัล',plan:'ขั้นที่ 2 วางแผนการนิเทศเชิงกลยุทธ์',observe:'ขั้นที่ 3 ดำเนินการนิเทศแบบผสมผสาน',track:'ขั้นที่ 4 ติดตามประเมินผลและพัฒนาต่อเนื่อง',folio:'หลักฐานการพัฒนารายบุคคล ใช้ประกอบ วPA',plc:'ชุมชนการเรียนรู้ทางวิชาชีพออนไลน์'};
+const COLS=['teachers','plans','obs','plc','ev','idp','pre','refl','settings','sig','cert'];
+const SAMPLE=[['ครูสมใจ','ภาษาไทย',[3,3,2,3],[5,4,5,4]],['ครูวิชัย','คณิตศาสตร์',[2,3,2,2],[5,5,5,4]],['ครูนภา','วิทยาศาสตร์',[3,4,3,3],[5,5,5,5]],['ครูอรุณ','สังคมศึกษา',[2,3,3,2],[4,4,5,4]],['ครูปรียา','ภาษาอังกฤษ',[3,3,3,3],[5,4,5,5]],['ครูธนา','สุขศึกษา',[2,2,3,3],[4,4,4,4]],['ครูกมล','ศิลปะ',[3,3,2,2],[4,5,4,4]],['ครูเอกชัย','การงานอาชีพ',[2,3,2,3],[5,4,4,5]]];
+const demo=()=>({settings:[{id:'main',term:'2/2569',school:'บ้านตัวอย่างวิทยา',pass:3.51}],sig:[],cert:[],
+ teachers:SAMPLE.map((x,i)=>({id:'t'+(i+1),n:x[0],s:x[1],now:x[2],want:x[3],sup:i<4?'ผู้อำนวยการ':'รองผู้อำนวยการ',mentor:i===0?'t3':i===1?'t5':''})),
+ plans:[{id:'p1',tid:'t2',d:'2027-01-12',m:'ในห้องเรียน',f:2,st:'นิเทศแล้ว',term:'2/2569'},{id:'p2',tid:'t4',d:'2027-01-14',m:'ออนไลน์',f:0,st:'นิเทศแล้ว',term:'2/2569'},{id:'p3',tid:'t1',d:'2027-01-19',m:'ในห้องเรียน',f:2,st:'นัดแล้ว',term:'2/2569'},{id:'p4',tid:'t6',d:'2026-12-10',m:'ออนไลน์',f:1,st:'นัดแล้ว',term:'2/2569'}],
+ obs:[{id:'o1',pid:'p1',tid:'t2',d:'2027-01-12',sc:[3,3,3,3],eng:60,good:'ใช้คำถามกระตุ้นให้นักเรียนอธิบายวิธีคิด',imp:'เพิ่มกิจกรรมกลุ่มที่นักเรียนลงมือแก้โจทย์จริง',q1:'บรรลุจุดประสงค์ประมาณ 2 ใน 3 ของห้อง',q2:'กลุ่มอ่อนยังอธิบายเหตุผลไม่ได้',agree:'ลองใช้บัตรคำถามนำในขั้นสรุป',work:[],ts:1,term:'2/2569'},{id:'o2',pid:'p2',tid:'t4',d:'2027-01-14',sc:[4,4,3,4],eng:70,good:'ใช้ข่าวจริงเชื่อมกับบทเรียน',imp:'ใช้ข้อมูลผลการเรียนออกแบบกิจกรรมแยกตามระดับ',q1:'',q2:'',agree:'',work:[],ts:2,term:'2/2569'}],
+ pre:[{id:'r1',pid:'p3',tid:'t1',obj:'นักเรียนเขียนย่อความจากบทอ่านได้',ask:'อยากให้ช่วยดูว่ากิจกรรมกลุ่มทำให้ทุกคนได้คิดไหม',ts:3}],
+ refl:[{id:'f1',oid:'o1',tid:'t2',went:'นักเรียนกล้าอธิบายมากขึ้น',change:'จะเพิ่มบัตรคำถามนำ',sat:[5,4,5],ts:4}],
+ idp:[{id:'i1',tid:'t1',goal:'ใช้ข้อมูลผลการอ่านออกแบบกิจกรรมแยกระดับ',comp:0,due:'2027-02-28',st:'กำลังทำ',term:'2/2569'},{id:'i2',tid:'t2',goal:'จัดกิจกรรมกลุ่มแก้ปัญหาจริงสัปดาห์ละ 1 ครั้ง',comp:2,due:'2027-02-15',st:'กำลังทำ',term:'2/2569'}],
+ plc:[{id:'c1',uid:'demo',who:'ครูนภา',tid:'t3',tag:'แนวปฏิบัติที่ดี',text:'แชร์ใบงานให้นักเรียนออกแบบการทดลองเอง ได้ผลดีกับ ม.2',ts:1},{id:'c2',uid:'demo',who:'ครูสมใจ',tid:'t1',tag:'บันทึกประชุม PLC',hrs:2,text:'กลุ่มภาษาไทย: วิเคราะห์ผลการอ่าน RT และวางแผนกิจกรรมแยกระดับ',ts:2}],ev:[{id:'e1',tid:'t2',url:'https://www.youtube.com/watch?v=example',kind:'YouTube',name:'คลิปการสอนคาบที่ 3 (ตัวอย่าง)',ts:1}]});
+
+let S=demo(),live=false,ME=null,TOK=null,CFG={api:'',code:'',school:'',clientId:''},busy=0,admin=false,owner=false,role='admin',asT='t1',names={},loaded={},pending=false,folioT='';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+const T=id=>S.teachers.find(t=>t.id===id);
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const ok4=a=>Array.isArray(a)&&a.length===4&&a.every(v=>v>0);
+const pni=(i,d)=>d>0?(i-d)/d:0;
+const MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const thd=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);return d+' '+MON.at(m-1)+' '+(y+543)};
+const MONF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const thdF=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);return d+' '+MONF[m-1]+' พ.ศ. '+(y+543)};
+const LEVEL=v=>v>=4.51?'ดีมาก':v>=3.51?'ดี':v>=2.51?'พอใช้':v>=1.51?'ควรปรับปรุง':'ต้องปรับปรุงเร่งด่วน';
+const today=()=>{const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)};
+const stM=()=>S.settings.find(x=>x.id==='main')||{};
+const term=()=>stM().term||'';
+const passMin=()=>+stM().pass||3.51;
+const sigDoc=()=>{const g=S.sig.find(x=>x.id==='main');return g&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(g.img||'')?g:null};
+const okImg=x=>/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(x||'');
+const logoImg=()=>{const g=S.settings.find(x=>x.id==='logo');return g&&okImg(g.img)?g.img:''};
+function imgToData(file,max){return new Promise((res,rej)=>{if(!file||!/^image\//.test(file.type)){rej(new Error('เลือกไฟล์รูปภาพ'));return}const r=new FileReader();r.onerror=()=>rej(new Error('เปิดรูปไม่ได้'));r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/png'))};im.onerror=()=>rej(new Error('เปิดรูปไม่ได้'));im.src=r.result};r.readAsDataURL(file)})}
+const canSign=()=>!live||owner;
+const certId=t=>t.id+'_'+(term()||'x').replace(/[^0-9A-Za-z]/g,'-');
+const obsTerm=tid=>obsOf(tid).filter(o=>!o.term||!term()||o.term===term());
+const result=t=>{const l=obsTerm(t.id).at(-1),v=l?avg(l.sc):null;return{l,v,pass:v!==null&&v>=passMin()}};
+const okSig=x=>/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(x||'');
+const view=()=>{const v=location.hash.slice(1);return VIEWS[role].some(x=>x[0]===v)?v:'home'};
+const meT=()=>live&&!admin?S.teachers.find(t=>t.id===ME?.tid):T(asT);
+const blob=id=>'/_blob/'+encodeURIComponent(id);
+const href=e=>e.url||blob(e.aid);
+const fileLink=e=>`<a href="${esc(href(e))}" target="_blank" rel="noopener">${e.url?(/YouTube/.test(e.kind||'')?'▶ ':'🔗 '):''}${esc(e.name||'ไฟล์')}</a>`;
+const hasAtt=e=>!!(e&&(e.aid||e.url));
+const linkOf=v=>{v=(v||'').trim();if(!v)return null;if(!/^https?:\/\//i.test(v))v='https://'+v;let u;try{u=new URL(v)}catch(e){throw new Error('ลิงก์ไม่ถูกต้อง ตรวจสอบอีกครั้ง')}if(!/^https?:$/.test(u.protocol)||!u.hostname.includes('.'))throw new Error('ลิงก์ไม่ถูกต้อง ตรวจสอบอีกครั้ง');const h=u.hostname.replace(/^(www|m)\./,'');const kind=/(^|\.)youtu(\.be|be\.com)$/.test(h)?'YouTube':/(drive|docs)\.google\.com$/.test(h)?'Google Drive':'ลิงก์';return{url:u.href,kind,name:kind}};
+const lnk=(id,ph)=>`<input id="${id}" inputmode="url" autocomplete="off" placeholder="${ph||'แปะลิงก์ YouTube / Google Drive'}" aria-label="ลิงก์ไฟล์">`;
+const hintL='<p class="muted" style="margin:2px 0 0;font-size:.85em">ลิงก์ Google Drive: ตั้งค่าแชร์เป็น "ทุกคนที่มีลิงก์ดูได้" ก่อนแปะ ไม่เช่นนั้นผู้นิเทศจะเปิดไม่ได้</p>';
+const media=e=>!e.url&&/^image\//.test(e.ct||'')?`<a href="${blob(e.aid)}" target="_blank" rel="noopener"><img class="thumb" src="${blob(e.aid)}" alt="${esc(e.name)}"></a>`:`<div class="files">${fileLink(e)}</div>`;
+const sat=r=>r&&Array.isArray(r.sat)&&r.sat.every(v=>v>0)?avg(r.sat):null;
+const plcHrs=t=>S.plc.filter(p=>p.tag==='บันทึกประชุม PLC'&&(p.tid===t.id||(t.uid&&p.uid===t.uid))).reduce((a,p)=>a+(+p.hrs||0),0);
+const obsOf=tid=>S.obs.filter(o=>o.tid===tid).sort((a,b)=>(a.ts||0)-(b.ts||0));
+let obsDraft={tid:'',sc:[0,0,0,0],pid:''};
+
+async function put(c,id,obj){
+ const i=S[c].findIndex(x=>x.id===id),row={...obj,id};
+ if(i<0)S[c].push(row);else S[c][i]=row;
+ if(live){const {id:_,...data}=row;try{busy++;const j=await api('put',{col:c,id,data});const k=S[c].findIndex(x=>x.id===id);if(j.row&&k>=0)S[c][k]=j.row}catch(e){toast('บันทึกไม่สำเร็จ: '+(e.message||'ไม่มีสิทธิ์'));busy--;load(true);return false}busy--}
+ render();return true;
+}
+async function att(fid,lid){return linkOf($(lid)?.value)}
+
+function navs(){
+ const v=view(),items=VIEWS[role];
+ const link=([k,l,sh],short)=>`<a href="#${k}" class="${k===v?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg><span>${short?sh:l}</span></a>`;
+ let sel='';
+ if(!live||admin)sel=`<label for="rsel">มุมมอง</label><select id="rsel"><option value="admin"${role==='admin'?' selected':''}>ผู้บริหาร / ผู้นิเทศ</option>${S.teachers.map(t=>`<option value="t:${esc(t.id)}"${role==='teacher'&&asT===t.id?' selected':''}>ดูแบบครู: ${esc(t.n)}</option>`).join('')}</select>`;
+ $('side').innerHTML=`<div class="brand">${logoImg()?`<img src="${esc(logoImg())}" alt="">`:'<span class="dot">น</span>'}นิเทศดิจิทัล</div>${stM().school?`<div class="muted" style="font-size:13px;padding:0 10px 10px;margin-top:-8px">โรงเรียน${esc(stM().school)}</div>`:''}${items.map(x=>link(x)).join('')}<div class="role">${live&&ME?`<p style="margin:0 0 8px;overflow-wrap:anywhere">${esc(ME.email)}<br><span class="pill">${{owner:'ผู้บริหาร (เจ้าของระบบ)',admin:'ผู้นิเทศ',teacher:'ครู',none:'ยังไม่มีสิทธิ์'}[ME.role]}</span></p><button id="signout" style="width:100%;margin-bottom:10px">ออกจากระบบ</button><p style="margin:0 0 10px"><a href="?home">เปลี่ยนโรงเรียน / หน้าหลัก</a></p>`:''}${term()?`<p style="margin:0 0 8px">ภาคเรียน ${esc(term())}</p>`:''}${sel}${!live?'<button id="reset" style="margin-top:10px;width:100%">ล้างข้อมูลสาธิต</button>':''}</div>`;
+ $('bot').innerHTML=items.map(x=>link(x,1)).join('');
+ $('mrole').innerHTML=sel.replace('id="rsel"','id="rsel2"').replace('for="rsel"','for="rsel2"')+(live&&ME?`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--soft)"><span style="overflow-wrap:anywhere">${esc(ME.email)}</span><button id="signout3" style="min-height:36px;padding:0 10px;font-size:14px;flex:none">ออกจากระบบ</button></div>`:'');
+}
+
+function needStats(){const ts=S.teachers.filter(t=>ok4(t.now)&&ok4(t.want));return K.map((k,i)=>{const I=avg(ts.map(t=>t.want[i])),D=avg(ts.map(t=>t.now[i]));return{i,I,D,p:pni(I,D),n:ts.length}}).sort((a,b)=>b.p-a.p)}
+
+function alertsAdmin(){
+ const a=[],td=today();
+ S.plans.filter(p=>p.st==='นัดแล้ว'&&p.d<td).forEach(p=>a.push(`นัดนิเทศ ${esc(T(p.tid)?.n)} วันที่ ${thd(p.d)} เลยกำหนดแล้ว ยังไม่บันทึกผล`));
+ const noA=S.teachers.filter(t=>!(ok4(t.now)&&ok4(t.want)));if(noA.length)a.push(`ครู ${noA.length} คนยังประเมินตนเองไม่ครบ: ${noA.map(t=>esc(t.n)).join(', ')}`);
+ const noI=S.teachers.filter(t=>!S.idp.some(i=>i.tid===t.id));if(noI.length)a.push(`ครู ${noI.length} คนยังไม่มีแผนพัฒนารายบุคคล (ID Plan)`);
+ const noP=S.teachers.filter(t=>!S.plans.some(p=>p.tid===t.id));if(noP.length)a.push(`ครู ${noP.length} คนยังไม่มีนัดนิเทศภาคเรียนนี้`);
+ S.idp.filter(i=>i.st!=='สำเร็จ'&&i.due&&i.due<td).forEach(i=>a.push(`เป้าหมาย ID Plan ของ ${esc(T(i.tid)?.n)} เลยกำหนด ${thd(i.due)}`));
+ const wait=S.teachers.filter(t=>result(t).pass&&!S.cert.some(c=>c.id===certId(t)));if(wait.length)a.push(`ครู ${wait.length} คนผ่านเกณฑ์ รอผู้บริหารลงนามรับรอง: ${wait.map(t=>esc(t.n)).join(', ')} <a href="#folio">ไปที่แฟ้มครู</a>`);
+ const noR=S.obs.filter(o=>!S.refl.some(r=>r.oid===o.id));if(noR.length)a.push(`มีแบบสังเกต ${noR.length} ฉบับที่ครูยังไม่สะท้อนคิดหลังนิเทศ`);
+ return a;
+}
+function alertsT(t){
+ const a=[],td=today();
+ if(!(ok4(t.now)&&ok4(t.want)))a.push('ประเมินตนเองให้ครบ 4 ด้าน <a href="#needs">ไปประเมิน</a>');
+ if(!S.idp.some(i=>i.tid===t.id))a.push('ยังไม่มีเป้าหมายในแผนพัฒนารายบุคคล <a href="#plan">ตั้งเป้าหมาย</a>');
+ S.plans.filter(p=>p.tid===t.id&&p.st==='นัดแล้ว'&&p.d>=td&&!S.pre.some(r=>r.pid===p.id)).forEach(p=>a.push(`เตรียมข้อมูลก่อนนิเทศวันที่ ${thd(p.d)} <a href="#plan">กรอกข้อมูล</a>`));
+ obsOf(t.id).filter(o=>!S.refl.some(r=>r.oid===o.id)).forEach(o=>a.push(`สะท้อนคิดหลังนิเทศวันที่ ${thd(o.d)} <a href="#plan">เขียนสะท้อนคิด</a>`));
+ return a;
+}
+const alertBox=(a,title)=>`<div class="box"><h2>${title}</h2>${a.length?a.map(x=>`<div class="alert"><b>!</b><span>${x}</span></div>`).join(''):'<p class="muted">ไม่มีงานค้าง</p>'}</div>`;
+
+function home(){
+ if(role==='teacher')return homeT();
+ if(!S.teachers.length)return `<div class="box"><h2>เริ่มต้นใช้งาน</h2><p>1. ไปที่ <a href="#needs">วิเคราะห์ความต้องการ</a> เพิ่มรายชื่อครู<br>2. ใส่อีเมล Gmail ของครูแต่ละคน และเพิ่มอีเมลผู้นิเทศร่วม (รองฯ หัวหน้ากลุ่มสาระ) ที่เมนู "ติดตามและรายงาน"<br>3. ส่งลิงก์แอปให้ครู ครูเข้าสู่ระบบด้วย Gmail แล้วประเมินตนเอง</p></div>`;
+ const done=S.plans.filter(p=>p.st==='นิเทศแล้ว').length,st=needStats(),top=st[0],sats=S.refl.map(sat).filter(x=>x!==null);
+ const next=S.plans.filter(p=>p.st!=='นิเทศแล้ว').sort((a,b)=>a.d.localeCompare(b.d)).slice(0,6);
+ return `<div class="band"><div><b>${S.teachers.length}</b><span>ครูในระบบ</span></div><div><b>${done}/${S.plans.length}</b><span>นัดที่นิเทศแล้ว</span></div><div><b>${top.n?top.p.toFixed(2):'–'}</b><span>PNI สูงสุด: ${top.n?KS[top.i]:'รอครูประเมิน'}</span></div><div><b>${sats.length?avg(sats).toFixed(2):'–'}</b><span>ความพึงพอใจต่อการนิเทศ (เต็ม 5)</span></div></div>
+ <div class="grid">${alertBox(alertsAdmin(),'งานที่ต้องดำเนินการ')}<div class="box"><h2>นัดนิเทศถัดไป</h2>${next.map(p=>`<div class="row"><div><b>${esc(T(p.tid)?.n)}</b><div class="muted">${thd(p.d)} · ${esc(p.m)} · ${KS[p.f]}${S.pre.some(r=>r.pid===p.id)?' · ครูเตรียมข้อมูลแล้ว':''}</div></div><span class="pill ${p.st==='เลื่อน'?'w':''}">${esc(p.st)}</span></div>`).join('')||'<p class="muted">ไม่มีนัดค้าง</p>'}</div></div>
+ <div class="box"><h2>ความต้องการจำเป็นของครู</h2>${top.n?st.map((s,n)=>`<div class="rank"><em>${n+1}</em><div>${K[s.i]}<div class="bar" style="margin-top:6px"><i style="width:${Math.min(100,s.p*100)}%"></i></div></div><b style="text-align:right">${s.p.toFixed(2)}</b></div>`).join('')+`<p class="muted" style="margin:10px 0 0">PNI<sub>modified</sub> = (I − D) / D จากครูที่ประเมินครบ ${top.n} คน</p>`:'<p class="muted">ยังไม่มีครูประเมินตนเองครบ 4 ด้าน</p>'}</div>`;
+}
+function linkBox(){
+ const free=S.teachers.filter(t=>!t.uid);
+ return `<div class="box"><h2>บัญชียังไม่ได้ผูกกับรายชื่อครู</h2><p>แจ้งผู้บริหารให้ใส่อีเมล <b>${esc(ME?.email||'')}</b> ในรายชื่อครู (เมนู "วิเคราะห์ความต้องการ") แล้วกดรีเฟรชหน้านี้</p></div>`;
+}
+function homeT(){
+ const t=meT();if(!t)return linkBox();
+ const mine=S.plans.filter(p=>p.tid===t.id),fb=obsOf(t.id),ev=S.ev.filter(e=>e.tid===t.id),m=T(t.mentor);
+ return `<div class="band"><div><b>${ok4(t.now)?avg(t.now).toFixed(1):'–'}</b><span>ค่าเฉลี่ยประเมินตนเอง</span></div><div><b>${mine.length}</b><span>นัดนิเทศของฉัน</span></div><div><b>${fb.length}</b><span>ข้อมูลย้อนกลับ</span></div><div><b>${plcHrs(t)}</b><span>ชั่วโมง PLC ที่บันทึก</span></div></div>
+ <div class="grid">${alertBox(alertsT(t),'สิ่งที่ต้องทำ')}<div class="box"><h2>ข้อมูลย้อนกลับล่าสุด</h2>${fb.length?fb.slice(-1).map(o=>`<p class="muted">${thd(o.d)}</p><p><b>จุดเด่น</b><br>${esc(o.good)}</p><p><b>จุดที่พัฒนาต่อ</b><br>${esc(o.imp)}</p>${o.agree?`<p><b>ข้อตกลงร่วมกัน</b><br>${esc(o.agree)}</p>`:''}`).join(''):'<p class="muted">ยังไม่มีข้อมูลย้อนกลับ</p>'}<p class="muted" style="margin:10px 0 0">ผู้นิเทศ: ${esc(t.sup||'ยังไม่กำหนด')}${m?' · พี่เลี้ยง: '+esc(m.n):''}</p></div></div>
+ <div class="box"><h2>ร่องรอยการสอนของฉัน</h2><p class="muted">แผนการสอน ภาพ คลิป หรือผลงานนักเรียน แปะลิงก์จาก YouTube หรือ Google Drive ของครูเอง (ไม่ให้เห็นชื่อหรือหน้านักเรียน)</p>${upBox('evf')}<div class="files" style="margin-top:10px">${ev.map(fileLink).join('')||'<p class="muted">ยังไม่มีไฟล์</p>'}</div></div>`;
+}
+const upBox=id=>`<div style="display:grid;gap:10px"><div class="f2">${lnk(id+'L','แปะลิงก์ YouTube หรือ Google Drive')}<input id="${id}N" placeholder="ชื่อรายการ เช่น คลิปการสอนคาบที่ 3" aria-label="ชื่อรายการ"><button class="pri" data-addlink="${id}">เพิ่มลิงก์</button></div>${hintL}</div>`;
+const seg=(attr,i,cur,lab,v5=[1,2,3,4,5])=>`<div class="seg">${v5.map(v=>`<button type="button" ${attr} data-i="${i}" data-v="${v}" class="${cur===v?'on':''}" aria-label="${lab} ${v}">${v}</button>`).join('')}</div>`;
+
+function needs(){
+ if(role==='teacher'){const t=meT();if(!t)return linkBox();const now=t.now||[0,0,0,0],want=t.want||[0,0,0,0];
+  return `<div class="box"><h2>ประเมินตนเองด้านการจัดการเรียนรู้เชิงรุก</h2><p class="muted">ให้คะแนน 1–5 ทั้งสภาพที่เป็นอยู่จริงและสภาพที่อยากให้เป็น · บันทึกทันทีที่กด · ประเมินซ้ำได้ทุกภาคเรียน</p>${K.map((k,i)=>`<div class="rate" style="grid-template-columns:minmax(0,1fr)"><b>${i+1}. ${k}</b><div class="f2"><div><span class="muted">สภาพปัจจุบัน</span>${seg('data-sa="now"',i,now[i],'สภาพปัจจุบัน')}</div><div><span class="muted">สภาพที่พึงประสงค์</span>${seg('data-sa="want"',i,want[i],'สภาพที่พึงประสงค์')}</div></div></div>`).join('')}</div>`}
+ const st=needStats();
+ const add=`<form class="box form" id="tf"><h2>เพิ่มรายชื่อครู</h2><div class="f2"><div><label for="tn">ชื่อ</label><input id="tn" required></div><div><label for="ts">กลุ่มสาระ</label><input id="ts"></div></div><div><label for="te">อีเมล Gmail ของครู (ใช้เข้าสู่ระบบ)</label><input id="te" type="email" inputmode="email" autocomplete="off" placeholder="name@gmail.com"></div><button class="pri" type="submit">เพิ่มครู</button>${live&&!S.teachers.length?'<button type="button" id="seed">เพิ่มครูตัวอย่าง 8 คน (ทดลองระบบ)</button>':''}</form>`;
+ return `<div class="grid"><div class="box"><h2>ลำดับความต้องการจำเป็น (ทั้งโรงเรียน)</h2>${st[0].n?st.map((s,n)=>`<div class="rank"><em>${n+1}</em><div><b>${KS[s.i]}</b><div class="muted">ปัจจุบัน ${s.D.toFixed(2)} · พึงประสงค์ ${s.I.toFixed(2)}</div></div><b style="text-align:right">${s.p.toFixed(2)}</b></div>`).join(''):'<p class="muted">รอครูประเมินตนเอง</p>'}</div>
+ <div class="box"><h2>ครูที่ควรได้รับการนิเทศก่อน</h2>${S.teachers.map(t=>({t,p:ok4(t.now)&&ok4(t.want)?pni(avg(t.want),avg(t.now)):null})).sort((a,b)=>(b.p??-1)-(a.p??-1)).map(x=>`<div class="rank" style="grid-template-columns:minmax(0,1fr) 100px 48px"><div><b>${esc(x.t.n)}</b><div class="muted">${esc(x.t.s)}${live&&!x.t.email?' · ยังไม่ใส่อีเมล':''}</div></div><div class="bar"><i style="width:${x.p===null?0:Math.min(100,x.p*100)}%"></i></div><b style="text-align:right">${x.p===null?'–':x.p.toFixed(2)}</b></div>`).join('')||'<p class="muted">ยังไม่มีครู</p>'}</div></div><div class="grid">${add}<div class="box"><h2>อีเมล Gmail ของครู</h2><p class="muted">ครูเข้าสู่ระบบได้เมื่อมีอีเมลตรงกับที่ใส่ไว้ที่นี่ · แก้ไขแล้วกดออกจากช่องเพื่อบันทึก</p>${S.teachers.map(t=>`<div class="f2" style="align-items:center;margin-bottom:8px"><span><b>${esc(t.n)}</b> <span class="muted">${esc(t.s)}</span></span><input type="email" inputmode="email" autocomplete="off" data-email="${esc(t.id)}" value="${esc(t.email||'')}" placeholder="ยังไม่ใส่อีเมล" aria-label="อีเมลของ ${esc(t.n)}"></div>`).join('')||'<p class="muted">ยังไม่มีครู</p>'}</div></div>`;
+}
+
+function plan(){
+ if(role==='teacher')return planT();
+ const rows=S.plans.slice().sort((a,b)=>a.d.localeCompare(b.d)),top=needStats()[0].i;
+ const list=`<div class="box"><h2>ปฏิทินนิเทศ</h2>${rows.map(p=>{const pr=S.pre.find(r=>r.pid===p.id);return `<div class="row"><div style="flex:1 1 220px"><b>${esc(T(p.tid)?.n)}</b><div class="muted">${thd(p.d)} · ${esc(p.m)} · เน้น${KS[p.f]}</div>${pr?`<details><summary class="muted">ข้อมูลก่อนนิเทศจากครู</summary><p class="pre"><b>จุดประสงค์:</b> ${esc(pr.obj)}\n<b>อยากให้ช่วยดู:</b> ${esc(pr.ask)}</p>${hasAtt(pr)?media(pr):''}</details>`:'<span class="muted">ครูยังไม่ส่งข้อมูลก่อนนิเทศ</span>'}</div><select data-st="${esc(p.id)}" aria-label="สถานะนัด" style="width:132px;flex:none">${['นัดแล้ว','นิเทศแล้ว','เลื่อน'].map(s=>`<option${s===p.st?' selected':''}>${s}</option>`).join('')}</select></div>`}).join('')||'<p class="muted">ยังไม่มีนัด</p>'}</div>`;
+ const form=`<form class="box form" id="pf"><h2>เพิ่มนัดนิเทศ</h2><div><label for="pt">ครูผู้รับการนิเทศ</label><select id="pt">${S.teachers.map(x=>`<option value="${esc(x.id)}">${esc(x.n)} · ${esc(x.s)}</option>`).join('')}</select></div><div class="f2"><div><label for="pd">วันที่</label><input type="date" id="pd" required></div><div><label for="pm">รูปแบบ</label><select id="pm"><option>ในห้องเรียน</option><option>ออนไลน์</option><option>ดูคลิปการสอน</option></select></div></div><div><label for="pfc">ประเด็นที่เน้น</label><select id="pfc">${KS.map((k,i)=>`<option value="${i}"${i===top?' selected':''}>${k}</option>`).join('')}</select><span class="muted">เลือกให้อัตโนมัติจากความต้องการจำเป็นสูงสุด</span></div><button class="pri" type="submit">บันทึกนัด</button></form>`;
+ const assign=`<div class="box"><h2>มอบหมายผู้นิเทศและพี่เลี้ยง</h2><p class="muted">ผู้นิเทศร่วมที่บันทึกแบบสังเกตได้ ผู้บริหารเพิ่มอีเมลได้ที่เมนู "ติดตามและรายงาน" → ผู้นิเทศร่วม</p><div class="scroll"><table style="width:100%;border-collapse:collapse;font-size:15px"><tr><th style="text-align:left;padding:6px">ครู</th><th style="text-align:left;padding:6px">ผู้นิเทศ</th><th style="text-align:left;padding:6px">ครูพี่เลี้ยง</th></tr>${S.teachers.map(t=>`<tr><td style="padding:6px;border-top:1px solid var(--line)">${esc(t.n)}</td><td style="padding:6px;border-top:1px solid var(--line)"><select data-sup="${esc(t.id)}" aria-label="ผู้นิเทศของ ${esc(t.n)}"><option value="">–</option>${SUPS.map(s=>`<option${t.sup===s?' selected':''}>${s}</option>`).join('')}</select></td><td style="padding:6px;border-top:1px solid var(--line)"><select data-men="${esc(t.id)}" aria-label="พี่เลี้ยงของ ${esc(t.n)}"><option value="">–</option>${S.teachers.filter(x=>x.id!==t.id).map(x=>`<option value="${esc(x.id)}"${t.mentor===x.id?' selected':''}>${esc(x.n)}</option>`).join('')}</select></td></tr>`).join('')}</table></div></div>`;
+ const idps=`<div class="box"><h2>แผนพัฒนารายบุคคล (ID Plan) ทั้งโรงเรียน</h2>${S.idp.map(i=>`<div class="row"><div style="flex:1 1 220px"><b>${esc(T(i.tid)?.n)}</b> · ${esc(i.goal)}<div class="muted">${KS[i.comp]||''} · กำหนด ${thd(i.due)}</div></div><span class="pill ${i.st==='สำเร็จ'?'ok':''}">${esc(i.st)}</span></div>`).join('')||'<p class="muted">ครูยังไม่ได้ตั้งเป้าหมาย</p>'}</div>`;
+ return `<div class="grid">${list}${form}</div><div class="grid">${idps}${assign}</div>`;
+}
+function planT(){
+ const t=meT();if(!t)return linkBox();
+ const mine=S.plans.filter(p=>p.tid===t.id).sort((a,b)=>a.d.localeCompare(b.d));
+ const sess=mine.map(p=>{const pr=S.pre.find(r=>r.pid===p.id),o=S.obs.find(x=>x.pid===p.id),rf=o&&S.refl.find(r=>r.oid===o.id);
+  return `<details class="s"${(!pr&&p.st==='นัดแล้ว')||(o&&!rf)?' open':''}><summary>${thd(p.d)} · ${esc(p.m)} · เน้น${KS[p.f]} <span class="pill">${esc(p.st)}</span></summary>
+  ${pr?`<p class="pre"><b>ข้อมูลก่อนนิเทศที่ส่งแล้ว</b>\nจุดประสงค์: ${esc(pr.obj)}\nอยากให้ช่วยดู: ${esc(pr.ask)}</p>`:p.st!=='นิเทศแล้ว'?`<form class="form" data-pre="${esc(p.id)}" style="margin-top:10px"><b>ประชุมก่อนนิเทศ</b><div><label for="po_${esc(p.id)}">จุดประสงค์ของคาบนี้</label><textarea id="po_${esc(p.id)}" rows="2" required></textarea></div><div><label for="pa_${esc(p.id)}">ประเด็นที่อยากให้ผู้นิเทศช่วยดู</label><textarea id="pa_${esc(p.id)}" rows="2"></textarea></div><div><label for="pl_${esc(p.id)}L">แนบแผนการสอน (ไม่บังคับ)</label>${lnk('pl_'+esc(p.id)+'L')}</div><button class="pri" type="submit">ส่งข้อมูลก่อนนิเทศ</button></form>`:''}
+  ${o?`<p class="pre"><b>ข้อมูลย้อนกลับ</b>\nจุดเด่น: ${esc(o.good)}\nจุดที่พัฒนาต่อ: ${esc(o.imp)}${o.agree?'\nข้อตกลง: '+esc(o.agree):''}</p>`:''}
+  ${o&&!rf?`<form class="form" data-refl="${esc(o.id)}" style="margin-top:10px"><b>สะท้อนคิดหลังนิเทศ</b><div><label for="rw_${esc(o.id)}">สิ่งที่ได้ผลดีในคาบนี้</label><textarea id="rw_${esc(o.id)}" rows="2" required></textarea></div><div><label for="rc_${esc(o.id)}">สิ่งที่จะปรับในครั้งต่อไป</label><textarea id="rc_${esc(o.id)}" rows="2"></textarea></div><b>ความพึงพอใจต่อการนิเทศ</b>${SATQ.map((q,i)=>`<div class="rate"><span>${q}</span>${seg(`data-sat="${esc(o.id)}"`,i,0,q)}</div>`).join('')}<button class="pri" type="submit">ส่งสะท้อนคิด</button></form>`:''}
+  ${rf?`<p class="pre"><b>สะท้อนคิดของฉัน</b>\n${esc(rf.went)}${rf.change?'\nจะปรับ: '+esc(rf.change):''}</p>`:''}</details>`}).join('');
+ const goals=S.idp.filter(i=>i.tid===t.id);
+ return `<div class="grid"><div class="box"><h2>นัดนิเทศของฉัน</h2>${sess||'<p class="muted">ยังไม่มีนัด</p>'}</div>
+ <div class="box"><h2>แผนพัฒนารายบุคคล (ID Plan)</h2>${goals.map(i=>`<div class="row"><div style="flex:1 1 200px"><b>${esc(i.goal)}</b><div class="muted">${KS[i.comp]||''} · กำหนด ${thd(i.due)}</div></div><select data-idp="${esc(i.id)}" aria-label="สถานะเป้าหมาย" style="width:130px;flex:none">${['ยังไม่เริ่ม','กำลังทำ','สำเร็จ'].map(s=>`<option${s===i.st?' selected':''}>${s}</option>`).join('')}</select></div>`).join('')||'<p class="muted">ยังไม่มีเป้าหมาย ตั้ง 1–3 ข้อต่อภาคเรียน</p>'}
+ <form class="form" id="if" style="margin-top:14px"><div><label for="ig">เป้าหมายการพัฒนา</label><input id="ig" required></div><div class="f2"><div><label for="ic">องค์ประกอบที่พัฒนา</label><select id="ic">${KS.map((k,i)=>`<option value="${i}">${k}</option>`).join('')}</select></div><div><label for="idd">กำหนดเสร็จ</label><input type="date" id="idd"></div></div><button class="pri" type="submit">เพิ่มเป้าหมาย</button></form></div></div>`;
+}
+
+function observe(){
+ const d=obsDraft,ps=d.tid?S.plans.filter(p=>p.tid===d.tid&&p.st!=='นิเทศแล้ว'):[],pr=d.pid&&S.pre.find(r=>r.pid===d.pid);
+ return `<form class="box form" id="of"><h2>แบบสังเกตการจัดการเรียนรู้เชิงรุก</h2><div class="f2"><div><label for="ot">ครูผู้รับการนิเทศ</label><select id="ot"><option value="">เลือกครู</option>${S.teachers.map(t=>`<option value="${esc(t.id)}"${d.tid===t.id?' selected':''}>${esc(t.n)} · ${esc(t.s)}</option>`).join('')}</select></div><div><label for="op">นัดที่เกี่ยวข้อง</label><select id="op"><option value="">ไม่ผูกนัด</option>${ps.map(p=>`<option value="${esc(p.id)}"${d.pid===p.id?' selected':''}>${thd(p.d)} · ${KS[p.f]}</option>`).join('')}</select></div><div><label for="od">วันที่สังเกต</label><input type="date" id="od" required></div></div>
+ ${pr?`<p class="banner"><b>ครูขอให้ช่วยดู:</b> ${esc(pr.ask||'-')} · <b>จุดประสงค์:</b> ${esc(pr.obj)}</p>`:''}
+ <div><b>คะแนนการจัดการเรียนรู้เชิงรุก</b>${K.map((k,i)=>`<div class="rate"><span>${i+1}. ${k}</span>${seg('data-ob',i,d.sc[i],KS[i]+' ระดับ')}</div>`).join('')}</div>
+ <div><label for="oe">นักเรียนที่มีส่วนร่วมอย่างแท้จริง (ร้อยละโดยประมาณ)</label><input type="number" id="oe" min="0" max="100" step="5" inputmode="numeric"></div>
+ <div><b>ผลงานนักเรียน 3 ระดับ</b><p class="muted" style="margin:2px 0 8px">ถ่ายเฉพาะชิ้นงาน ปิดชื่อนักเรียน เก็บใน Google Drive แล้วแปะลิงก์</p><div class="work">${LV.map((l,i)=>`<div><label for="ow${i}L">กลุ่ม${l}</label>${lnk('ow'+i+'L','แปะลิงก์ Drive / YouTube')}</div>`).join('')}</div>${hintL}</div>
+ <div class="f2"><div><label for="oq1">ผลงานแสดงว่านักเรียนบรรลุจุดประสงค์แค่ไหน</label><textarea id="oq1" rows="2"></textarea></div><div><label for="oq2">ร่องรอยการคิดหรือลงมือทำที่เห็นในผลงาน</label><textarea id="oq2" rows="2"></textarea></div></div>
+ <div class="f2"><div><label for="og">จุดเด่นที่พบ</label><textarea id="og" rows="2"></textarea></div><div><label for="oi">จุดที่พัฒนาต่อ</label><textarea id="oi" rows="2"></textarea></div></div>
+ <div><label for="oa">ข้อตกลงร่วมกัน / ขั้นต่อไป (ประชุมหลังนิเทศ)</label><textarea id="oa" rows="2"></textarea></div>
+ <button class="pri" type="submit" id="osub">บันทึกและส่งข้อมูลย้อนกลับให้ครู</button></form>`;
+}
+
+function track(){
+ const mt=role==='teacher'?meT():null;if(role==='teacher'&&!mt)return linkBox();
+ const ts=mt?[mt]:S.teachers;
+ const post=t=>{const o=obsOf(t.id);return o.length?avg(o.at(-1).sc):null};
+ const cnt=s=>S.plans.filter(p=>p.st===s).length;
+ const sats=S.refl.map(sat).filter(x=>x!==null),engs=S.obs.map(o=>+o.eng).filter(x=>x>0),ip=S.idp.length?S.idp.filter(i=>i.st==='สำเร็จ').length/S.idp.length*100:0;
+ const cmp=ts.map(t=>{const a=ok4(t.now)?avg(t.now):null,b=post(t);return `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(t.n)}</b><div class="cmp"><span class="muted">ก่อน</span><div class="bar"><i class="b" style="width:${(a||0)/5*100}%"></i></div><span>${a===null?'–':a.toFixed(1)}</span></div><div class="cmp"><span class="muted">หลัง</span><div class="bar"><i style="width:${(b||0)/5*100}%"></i></div><span>${b===null?'–':b.toFixed(1)}</span></div></div>`}).join('')||'<p class="muted">ยังไม่มีข้อมูล</p>';
+ const box1=`<div class="box"><h2>ก่อนนิเทศ เทียบกับผลสังเกตล่าสุด</h2><p class="muted">แถบเทา = ค่าเฉลี่ยประเมินตนเอง · แถบเขียว = ค่าเฉลี่ยจากแบบสังเกตล่าสุด (เต็ม 5)</p>${cmp}</div>`;
+ if(mt){const os=obsOf(mt.id);return `<div class="grid">${box1}<div class="box"><h2>ผลการสังเกตแต่ละครั้ง</h2>${os.map(o=>`<div class="row"><div><b>${thd(o.d)}</b><div class="muted">${o.sc.map((v,i)=>KS[i]+' '+v).join(' · ')}${o.eng?' · มีส่วนร่วม '+o.eng+'%':''}</div></div><b>${avg(o.sc).toFixed(1)}</b></div>`).join('')||'<p class="muted">ยังไม่มีผลสังเกต</p>'}</div></div>`}
+ return `<div class="band"><div><b>${cnt('นิเทศแล้ว')}/${S.plans.length}</b><span>นัดที่นิเทศแล้ว</span></div><div><b>${sats.length?avg(sats).toFixed(2):'–'}</b><span>ความพึงพอใจเฉลี่ย (${sats.length} ครั้ง)</span></div><div><b>${engs.length?Math.round(avg(engs))+'%':'–'}</b><span>นักเรียนมีส่วนร่วมเฉลี่ย</span></div><div><b>${Math.round(ip)}%</b><span>เป้าหมาย ID Plan ที่สำเร็จ</span></div></div>
+ <div class="grid">${box1}<div class="box"><h2>สถานะแผนนิเทศ</h2>${['นิเทศแล้ว','นัดแล้ว','เลื่อน'].map(s=>`<div class="cmp" style="grid-template-columns:90px minmax(0,1fr) 44px"><span>${s}</span><div class="bar"><i style="width:${cnt(s)/Math.max(1,S.plans.length)*100}%"></i></div><b>${cnt(s)}</b></div>`).join('')}<h3 style="margin-top:18px">ชั่วโมง PLC รายครู</h3>${S.teachers.map(t=>`<div class="cmp" style="grid-template-columns:110px minmax(0,1fr) 44px"><span>${esc(t.n)}</span><div class="bar"><i style="width:${Math.min(100,plcHrs(t)*2)}%"></i></div><b>${plcHrs(t)}</b></div>`).join('')}<p class="muted">นับจากโพสต์หมวด "บันทึกประชุม PLC" · แถบเต็มที่ 50 ชั่วโมง</p></div></div>
+ <div class="grid"><div class="box form"><h2>รายงานและส่งออกข้อมูล</h2><p class="muted">ไฟล์ CSV เปิดด้วย Excel หรือ Google Sheets แล้วนำเข้า SPSS ได้</p><div class="f2">${[['teachers','ครูและผลประเมินตนเอง'],['plans','แผนนิเทศ'],['obs','แบบสังเกต'],['refl','สะท้อนคิดและความพึงพอใจ'],['idp','ID Plan'],['plc','ชั่วโมง PLC']].map(([k,l])=>`<button data-csv="${k}">${l}</button>`).join('')}</div><button id="copy">คัดลอกสรุปสำหรับรายงาน SAR</button></div>
+ <form class="box form" id="sf"><h2>ตั้งค่า</h2><div><span class="muted">โลโก้โรงเรียน (แสดงที่หัวรายงานและมุมแอป)</span>${logoImg()?`<img class="logoprev" src="${esc(logoImg())}" alt="โลโก้โรงเรียน">`:'<p class="muted" style="margin:4px 0">ยังไม่มีโลโก้</p>'}<div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btnlike" for="logof">${logoImg()?'เปลี่ยนโลโก้':'เลือกรูปโลโก้'}</label><input type="file" id="logof" accept="image/png,image/jpeg" hidden>${logoImg()?'<button type="button" id="logodel">ลบโลโก้</button>':''}</div><p class="muted" style="margin:4px 0 0;font-size:.85em">แนะนำไฟล์ PNG พื้นหลังโปร่งใส</p></div><div><label for="sschool">ชื่อโรงเรียน (ใช้ในรายงาน)</label><input id="sschool" value="${esc(stM().school||'')}" placeholder="เช่น บ้านหนองบัววิทยา"></div><div><label for="sterm">ภาคเรียนปัจจุบัน</label><input id="sterm" value="${esc(term())}" placeholder="เช่น 2/2569"></div><div><label for="spass">เกณฑ์ผ่านการประเมิน (ค่าเฉลี่ยแบบสังเกตครั้งล่าสุด)</label><select id="spass">${[[4.51,'ระดับดีมาก (4.51 ขึ้นไป)'],[3.51,'ระดับดี (3.51 ขึ้นไป)'],[2.51,'ระดับพอใช้ (2.51 ขึ้นไป)']].map(([v,l])=>`<option value="${v}"${passMin()===v?' selected':''}>${l}</option>`).join('')}</select></div><p class="muted">นัด แบบสังเกต และ ID Plan ที่สร้างใหม่จะถูกบันทึกภาคเรียนนี้ไว้ ใช้แยกข้อมูลตอนส่งออก</p><button class="pri" type="submit">บันทึก</button></form></div><div class="grid">${sigBox()}${adminBox()}</div>`;
+}
+let sigDraw=false,sigData='';
+function adminBox(){
+ if(!live)return `<div class="box" style="margin-top:18px;align-self:start"><h2>ผู้นิเทศร่วม</h2><p class="muted">เมื่อใช้งานจริง ผู้บริหารใส่อีเมลของรองผู้อำนวยการ หัวหน้ากลุ่มสาระ หรือหัวหน้างานวิชาการ ที่นี่ เพื่อให้บันทึกแผนและแบบสังเกตได้</p></div>`;
+ if(!owner)return '';
+ const em=(S.settings.find(x=>x.id==='admins')?.emails||[]).join('\n');
+ return `<form class="box form" id="adf" style="margin-top:18px;align-self:start"><h2>ผู้นิเทศร่วม (สิทธิ์ผู้นิเทศ)</h2><p class="muted">ใส่อีเมล Gmail บรรทัดละ 1 คน คนเหล่านี้บันทึกแผนนิเทศ แบบสังเกต และตั้งค่าได้ แต่ลงนามรับรองไม่ได้</p><div><label for="ade">อีเมลผู้นิเทศร่วม</label><textarea id="ade" rows="4" placeholder="deputy@gmail.com">${esc(em)}</textarea></div><p class="muted">เจ้าของระบบ: ${esc(ME?.owner||ME?.email||'')}</p><button class="pri" type="submit">บันทึกรายชื่อ</button></form>`;
+}
+function sigBox(){
+ if(!canSign())return `<div class="box" style="margin-top:18px;align-self:start"><h2>ลายมือชื่อผู้บริหาร</h2><p class="muted">ตั้งค่าและลงนามรับรองได้เฉพาะผู้บริหาร (เจ้าของระบบ)</p></div>`;
+ const g=sigDoc(),sc=stM().school;
+ return `<form class="box form" id="sgf" style="margin-top:18px;align-self:start"><h2>ลายมือชื่อผู้บริหาร (ใช้ลงนามรับรอง)</h2>
+ ${g?`<div><span class="muted">ลายมือชื่อที่บันทึกไว้</span><img class="sigimg" src="${esc(g.img)}" alt="ลายมือชื่อผู้บริหาร"><div>${esc(g.name)} · ${esc(g.pos)}</div></div>`:''}
+ <div><label>${g?'เซ็นใหม่ (ถ้าต้องการเปลี่ยน)':'เซ็นชื่อในกรอบด้วยนิ้ว ปากกา หรือเมาส์'}</label><div class="sigwrap"><canvas id="sigpad" width="900" height="300" aria-label="กรอบเซ็นชื่อ"></canvas></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" id="sigclr">ล้างกรอบ</button><label class="btnlike" for="sigf">ใช้รูปลายเซ็นที่สแกนไว้</label><input type="file" id="sigf" accept="image/png,image/jpeg" hidden></div></div>
+ <div class="f2"><div><label for="sgn">ชื่อ-สกุล</label><input id="sgn" value="${esc(g?.name||'')}" placeholder="เช่น นายวีระชัย หาญมะโน"></div><div><label for="sgp">ตำแหน่ง</label><input id="sgp" value="${esc(g?.pos||('ผู้อำนวยการโรงเรียน'+(sc||'')))}"></div></div>
+ <p class="muted">ลายมือชื่อจะแสดงในรายงานผลการนิเทศของครูที่ผ่านเกณฑ์และผู้บริหารกดลงนามแล้วเท่านั้น</p><button class="pri" type="submit">บันทึกลายมือชื่อ</button></form>`;
+}
+function sigSetup(){const c=$('sigpad');if(!c)return;const x=c.getContext('2d');x.lineWidth=5;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#0b1f4d';
+ if(sigData){const im=new Image();im.onload=()=>x.drawImage(im,0,0);im.src=sigData}
+ let on=false;const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+ c.onpointerdown=e=>{on=true;c.setPointerCapture(e.pointerId);const[a,b]=pt(e);x.beginPath();x.moveTo(a,b);x.lineTo(a+.1,b+.1);x.stroke()};
+ c.onpointermove=e=>{if(!on)return;const[a,b]=pt(e);x.lineTo(a,b);x.stroke()};
+ c.onpointerup=c.onpointercancel=()=>{if(on){on=false;sigDraw=true;sigData=c.toDataURL()}};
+}
+function certBox(t){
+ const {l,v,pass}=result(t),pm=passMin(),c=S.cert.find(x=>x.id===certId(t));
+ let act;
+ if(c)act=`<p><span class="pill ok">ผู้บริหารรับรองแล้ว</span> ${esc(c.name)} · ${thd(c.d)}</p>${okSig(c.sig)?`<img class="sigimg" src="${esc(c.sig)}" alt="ลายมือชื่อ ${esc(c.name)}">`:''}${role==='admin'&&canSign()&&l&&c.oid!==l.id&&pass?`<button data-sign="${esc(t.id)}" style="margin-top:8px">ลงนามใหม่ตามผลสังเกตล่าสุด</button>`:''}`;
+ else if(!l)act='<p class="muted">ยังไม่มีผลการสังเกตการสอนในภาคเรียนนี้</p>';
+ else if(!pass)act=`<p><span class="pill w">ยังไม่ผ่านเกณฑ์</span> ต้องได้ค่าเฉลี่ย ${pm.toFixed(2)} ขึ้นไป ควรนิเทศติดตามอีกครั้ง</p>`;
+ else if(role==='admin'&&canSign())act=sigDoc()?`<p><span class="pill">ผ่านเกณฑ์</span></p><button class="pri" data-sign="${esc(t.id)}">ลงนามรับรองผลการนิเทศ</button>`:`<p class="banner w">ผ่านเกณฑ์แล้ว แต่ยังไม่มีลายมือชื่อผู้บริหาร ตั้งค่าได้ที่หน้า <a href="#track">ติดตามและรายงาน</a></p>`;
+ else act='<p><span class="pill">ผ่านเกณฑ์</span> รอผู้บริหารลงนามรับรอง</p>';
+ return `<div class="box" style="margin-bottom:18px"><h2>ผลการประเมินและการรับรอง</h2><div class="kv"><span class="muted">ภาคเรียน</span><span>${esc(term()||'–')}</span><span class="muted">ผลสังเกตครั้งล่าสุด</span><span>${v===null?'–':`${v.toFixed(2)} <span class="lvl">ระดับ${LEVEL(v)}</span>`}</span><span class="muted">เกณฑ์ผ่าน</span><span>ค่าเฉลี่ย ${pm.toFixed(2)} ขึ้นไป</span></div><div style="margin-top:10px">${act}</div>
+ <div class="f2" style="margin-top:14px"><button data-print="${esc(t.id)}">พิมพ์รายงานผลการนิเทศ</button><button data-dlrep="${esc(t.id)}">ดาวน์โหลดรายงาน (เปิดแล้วพิมพ์ / บันทึก PDF)</button></div></div>`;
+}
+const REPCSS=`.rep{font-family:'Sarabun','TH Sarabun New',Tahoma,sans-serif;color:#000;background:#fff;font-size:14pt;line-height:1.45;max-width:178mm;margin:0 auto}
+.rep img.logo{display:block;margin:0 auto 4px;height:24mm;max-width:40mm;object-fit:contain}.rep h1{font-size:19pt;text-align:center;margin:0}.rep .c{text-align:center;margin:0}.rep h2{font-size:15pt;margin:10px 0 2px}.rep p{margin:2px 0}
+.rep table{width:100%;border-collapse:collapse;font-size:12.5pt;margin-top:4px}.rep th,.rep td{border:1px solid #000;padding:2px 5px;text-align:center;vertical-align:top}.rep td.l,.rep th.l{text-align:left}.rep th{background:#eee}
+.rep .sg{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}.rep .sgb{text-align:center;break-inside:avoid;page-break-inside:avoid}
+.rep .ln{display:inline-block;width:55mm;border-bottom:1px dotted #000;height:12mm;vertical-align:bottom}.rep img.sig{height:13mm;max-width:55mm;object-fit:contain;vertical-align:bottom}
+.rep .cb{display:inline-block;width:.95em;height:.95em;border:1px solid #000;line-height:.9;text-align:center;margin:0 4px 0 10px;font-size:.95em;vertical-align:-.1em}
+.rep .boss{margin-top:14px;border:1px solid #000;padding:8px 12px;break-inside:avoid;page-break-inside:avoid}.rep .small{font-size:11pt;word-break:break-all}
+@page{size:A4;margin:15mm}`;
+function repHTML(t){
+ const os=obsTerm(t.id),{l,v,pass}=result(t),c=S.cert.find(x=>x.id===certId(t)),m=T(t.mentor),rf=S.refl.filter(r=>r.tid===t.id),goals=S.idp.filter(i=>i.tid===t.id),ev=S.ev.filter(e=>e.tid===t.id&&e.url),sc=stM().school;
+ const cb=on=>`<span class="cb">${on?'✓':'&nbsp;'}</span>`,lr=l?rf.find(r=>r.oid===l.id):null,signed=c&&okSig(c.sig);
+ return `<div class="rep">${logoImg()?`<img class="logo" src="${esc(logoImg())}" alt="">`:''}<h1>บันทึกผลการนิเทศภายใน</h1><p class="c">โรงเรียน${esc(sc||'..................................................')}</p><p class="c">ภาคเรียนที่ ${esc(term()||'..........')}</p>
+ <h2>ตอนที่ 1 ข้อมูลผู้รับการนิเทศ</h2><p>ชื่อ-สกุล ${esc(t.n)} &nbsp; กลุ่มสาระการเรียนรู้ ${esc(t.s)}</p><p>ผู้นิเทศ ${esc(t.sup||'-')} &nbsp; ครูพี่เลี้ยง ${m?esc(m.n):'-'}</p>
+ <h2>ตอนที่ 2 ผลการสังเกตการจัดการเรียนรู้เชิงรุก</h2>
+ <table><tr><th>ครั้งที่</th><th>วันที่</th>${KS.map(k=>`<th>${k}</th>`).join('')}<th>เฉลี่ย</th><th>ระดับ</th><th>มีส่วนร่วม</th></tr>${os.map((o,i)=>`<tr><td>${i+1}</td><td>${thd(o.d)}</td>${o.sc.map(x=>`<td>${x}</td>`).join('')}<td>${avg(o.sc).toFixed(2)}</td><td>${LEVEL(avg(o.sc))}</td><td>${o.eng?o.eng+'%':'-'}</td></tr>`).join('')||'<tr><td colspan="9">ยังไม่มีผลการสังเกต</td></tr>'}</table>
+ <p class="small">เกณฑ์ระดับ: 4.51–5.00 ดีมาก · 3.51–4.50 ดี · 2.51–3.50 พอใช้ · 1.51–2.50 ควรปรับปรุง · 1.00–1.50 ต้องปรับปรุงเร่งด่วน</p>
+ ${l?`<h2>ตอนที่ 3 ข้อค้นพบและข้อตกลง (ครั้งล่าสุด)</h2><p><b>จุดเด่น:</b> ${esc(l.good)}</p><p><b>จุดที่ควรพัฒนา:</b> ${esc(l.imp)}</p>${l.q1?`<p><b>ผลงานนักเรียนกับการบรรลุจุดประสงค์:</b> ${esc(l.q1)}</p>`:''}${l.agree?`<p><b>ข้อตกลงร่วมกัน:</b> ${esc(l.agree)}</p>`:''}${lr?`<p><b>การสะท้อนคิดของครู:</b> ${esc(lr.went)}${lr.change?' / จะปรับ: '+esc(lr.change):''}</p>`:''}`:''}
+ <h2>ตอนที่ 4 การพัฒนาต่อเนื่อง</h2><p>แผนพัฒนารายบุคคล (ID Plan): ${goals.map(i=>esc(i.goal)+' ('+esc(i.st)+')').join('; ')||'-'}</p><p>ชั่วโมงการมีส่วนร่วมในชุมชนการเรียนรู้ทางวิชาชีพ (PLC): ${plcHrs(t)} ชั่วโมง</p>${ev.length?`<p>ร่องรอยหลักฐาน:</p>${ev.map(e=>`<p class="small">- ${esc(e.name)}: ${esc(e.url)}</p>`).join('')}`:''}
+ <h2>ตอนที่ 5 สรุปผลการประเมิน</h2><p>ค่าเฉลี่ยผลการสังเกตครั้งล่าสุด ${v===null?'-':v.toFixed(2)+' ระดับ'+LEVEL(v)} (เกณฑ์ผ่าน ${passMin().toFixed(2)} ขึ้นไป)</p><p>${cb(v!==null&&pass)}ผ่านเกณฑ์ ${cb(v!==null&&!pass)}ยังไม่ผ่านเกณฑ์ ควรได้รับการนิเทศติดตาม</p>
+ <div class="sg"><div class="sgb"><p>ลงชื่อ <span class="ln"></span></p><p>(${esc(t.n)})</p><p>ผู้รับการนิเทศ</p></div><div class="sgb"><p>ลงชื่อ <span class="ln"></span></p><p>(..................................................)</p><p>ผู้นิเทศ${t.sup?' ('+esc(t.sup)+')':''}</p></div></div>
+ <div class="boss"><p><b>ความเห็นของผู้บริหารสถานศึกษา</b></p><p>${cb(signed)}รับรองผลการนิเทศ ครูผ่านเกณฑ์การประเมิน ${cb(false)}อื่น ๆ ......................................</p>
+ <div class="sgb" style="margin-top:6px"><p>ลงชื่อ ${signed?`<img class="sig" src="${esc(c.sig)}" alt="">`:'<span class="ln"></span>'}</p><p>(${esc(c?.name||sigDoc()?.name||'..................................................')})</p><p>${esc(c?.pos||sigDoc()?.pos||'ผู้อำนวยการโรงเรียน')}</p><p>วันที่ ${c?thdF(c.d):'..........................................'}</p></div></div></div>`;
+}
+
+function folio(){
+ let t;if(role==='teacher'){t=meT();if(!t)return linkBox()}else{t=T(folioT)||S.teachers[0];if(!t)return '<p class="muted">ยังไม่มีครู</p>'}
+ const os=obsOf(t.id),rf=S.refl.filter(r=>r.tid===t.id),ev=S.ev.filter(e=>e.tid===t.id),goals=S.idp.filter(i=>i.tid===t.id),sats=rf.map(sat).filter(x=>x!==null),m=T(t.mentor);
+ const pick=role==='admin'?`<div style="max-width:360px;margin-bottom:16px"><label for="fsel">เลือกครู</label><select id="fsel">${S.teachers.map(x=>`<option value="${esc(x.id)}"${x.id===t.id?' selected':''}>${esc(x.n)} · ${esc(x.s)}</option>`).join('')}</select></div>`:'';
+ return `${pick}<div class="box" style="margin-bottom:18px"><h2>${esc(t.n)}</h2><div class="kv"><span class="muted">กลุ่มสาระ</span><span>${esc(t.s)}</span><span class="muted">ผู้นิเทศ / พี่เลี้ยง</span><span>${esc(t.sup||'–')} / ${m?esc(m.n):'–'}</span><span class="muted">ประเมินตนเอง</span><span>${ok4(t.now)?t.now.map((v,i)=>KS[i]+' '+v+'→'+t.want[i]).join(' · '):'ยังไม่ครบ'}</span><span class="muted">นิเทศแล้ว</span><span>${os.length} ครั้ง · ความพึงพอใจเฉลี่ย ${sats.length?avg(sats).toFixed(2):'–'}</span><span class="muted">ชั่วโมง PLC</span><span>${plcHrs(t)} ชั่วโมง</span></div><button data-fcopy="${esc(t.id)}" style="margin-top:14px">คัดลอกสรุปแฟ้ม</button></div>${certBox(t)}
+ <div class="grid"><div class="box"><h2>เป้าหมาย ID Plan</h2>${goals.map(i=>`<div class="row"><span>${esc(i.goal)}</span><span class="pill ${i.st==='สำเร็จ'?'ok':''}">${esc(i.st)}</span></div>`).join('')||'<p class="muted">ยังไม่มี</p>'}</div><div class="box"><h2>ร่องรอยการสอน</h2><div class="files">${ev.map(fileLink).join('')||'<p class="muted">ยังไม่มีไฟล์</p>'}</div></div></div>
+ <div class="box"><h2>บันทึกการนิเทศและผลงานนักเรียน</h2>${os.map(o=>{const r=rf.find(x=>x.oid===o.id);return `<details class="s"><summary>${thd(o.d)} · คะแนนเฉลี่ย ${avg(o.sc).toFixed(1)}${o.eng?' · มีส่วนร่วม '+o.eng+'%':''}</summary><p class="pre"><b>จุดเด่น:</b> ${esc(o.good)}\n<b>จุดที่พัฒนาต่อ:</b> ${esc(o.imp)}${o.agree?'\n<b>ข้อตกลง:</b> '+esc(o.agree):''}${o.q1?'\n<b>การบรรลุจุดประสงค์:</b> '+esc(o.q1):''}${o.q2?'\n<b>ร่องรอยการคิด:</b> '+esc(o.q2):''}</p>${(o.work||[]).length?`<div class="work">${o.work.map(w=>`<div><span class="muted">กลุ่ม${esc(w.lv)}</span>${media(w)}</div>`).join('')}</div>`:''}${r?`<p class="pre"><b>สะท้อนคิดของครู:</b> ${esc(r.went)}${r.change?'\n<b>จะปรับ:</b> '+esc(r.change):''}</p>`:'<p class="muted">ครูยังไม่สะท้อนคิด</p>'}</details>`}).join('')||'<p class="muted">ยังไม่มีบันทึก</p>'}</div>`;
+}
+
+function plc(){
+ const posts=S.plc.slice().sort((a,b)=>(b.ts||0)-(a.ts||0)),f=plcF;
+ const who=p=>p.who||'สมาชิก';
+ return `<div class="grid"><form class="box form" id="cf"><h2>โพสต์ใหม่</h2><div><label for="ctag">หมวด</label><select id="ctag">${TAGS.map(t=>`<option>${t}</option>`).join('')}</select></div><div><label for="ct">รายละเอียด</label><textarea id="ct" rows="4" required placeholder="แนวปฏิบัติ ปัญหา คำถาม หรือสรุปการประชุม"></textarea></div><div><label for="chrs">จำนวนชั่วโมง (เฉพาะบันทึกประชุม PLC)</label><input type="number" id="chrs" min="0" max="12" step="0.5" inputmode="decimal"></div><div><label for="cfileL">แนบลิงก์ (ไม่บังคับ)</label>${lnk('cfileL')}</div><button class="pri" type="submit">โพสต์</button></form>
+ <div class="box"><h2>โพสต์ล่าสุด</h2><div class="seg" style="flex-wrap:wrap;margin-bottom:8px">${['ทั้งหมด',...TAGS].map(t=>`<button type="button" data-tagf="${t}" class="${f===t?'on':''}" style="padding:0 12px">${t}</button>`).join('')}</div>${posts.filter(p=>f==='ทั้งหมด'||p.tag===f).map(p=>`<div class="post"><b>${esc(who(p))}</b> <span class="pill">${esc(p.tag||'แลกเปลี่ยน')}${p.hrs?' · '+esc(p.hrs)+' ชม.':''}</span> <span class="muted">${p.ts>10?new Date(p.ts).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):''}</span><p>${esc(p.text)}</p>${hasAtt(p)?media(p):''}</div>`).join('')||'<p class="muted">ยังไม่มีโพสต์</p>'}</div></div>`;
+}
+let plcF='ทั้งหมด';
+
+const R={home,needs,plan,observe,track,folio,plc};
+function render(force){
+ const a=document.activeElement;if(!force&&a&&$('view').contains(a)&&/INPUT|TEXTAREA/.test(a.tagName)&&a.value&&a.type!=='file'){pending=true;return}
+ const open=[...document.querySelectorAll('#view details[open] summary')].map(s=>s.textContent);
+ pending=false;if(MODE==='landing'||MODE==='apply'||MODE==='dev'){$('view').innerHTML=(MODE==='landing'?pageLanding:MODE==='apply'?pageApply:pageDev)();gbtn();return}if(MODE==='school'&&!live){gate();return}const v=view();navs();$('ttl').textContent=VIEWS[role].find(x=>x[0]===v)[1];$('sub').textContent=SUB[v];$('view').innerHTML=R[v]();
+ document.querySelectorAll('#view details summary').forEach(s=>{if(open.includes(s.textContent))s.parentNode.open=true});
+ for(const i of['od','pd'])if($(i)&&!$(i).value)$(i).value=today();
+ sigSetup();
+ $('foot').textContent=live?'ข้อมูลเก็บใน Google Sheets ของโรงเรียน ผู้บริหารเป็นเจ้าของข้อมูล · ระบบตรวจสิทธิ์ทุกครั้งที่บันทึก':'โหมดสาธิต: ใช้ข้อมูลตัวอย่าง บันทึกไว้ในหน้านี้ชั่วคราว';
+}
+document.addEventListener('input',e=>{const k=e.target.dataset?.af;if(k)P.form[k]=e.target.type==='checkbox'?e.target.checked:e.target.value});
+document.addEventListener('change',e=>{const k=e.target.dataset?.af;if(k)P.form[k]=e.target.type==='checkbox'?e.target.checked:e.target.value});
+document.addEventListener('focusout',()=>{if(pending)setTimeout(()=>{if(pending)render()},50)});
+
+const csvCell=v=>{const s=Array.isArray(v)?v.join('|'):String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+function csvOf(k){
+ const tn=id=>T(id)?.n||'';
+ const M={teachers:[['ชื่อ','กลุ่มสาระ','ผู้นิเทศ','พี่เลี้ยง',...KS.map(x=>'ปัจจุบัน_'+x),...KS.map(x=>'พึงประสงค์_'+x),'ชั่วโมงPLC'],S.teachers.map(t=>[t.n,t.s,t.sup,tn(t.mentor),...(t.now||[]),...(t.want||[]),plcHrs(t)])],
+  plans:[['ครู','วันที่','รูปแบบ','ประเด็น','สถานะ','ภาคเรียน'],S.plans.map(p=>[tn(p.tid),p.d,p.m,KS[p.f],p.st,p.term])],
+  obs:[['ครู','วันที่',...KS,'เฉลี่ย','มีส่วนร่วม%','จุดเด่น','จุดพัฒนา','ข้อตกลง','บรรลุจุดประสงค์','ร่องรอยการคิด','จำนวนผลงาน','ภาคเรียน'],S.obs.map(o=>[tn(o.tid),o.d,...o.sc,avg(o.sc).toFixed(2),o.eng??'',o.good,o.imp,o.agree,o.q1,o.q2,(o.work||[]).length,o.term])],
+  refl:[['ครู','วันที่นิเทศ','สิ่งที่ได้ผล','จะปรับ',...SATQ,'เฉลี่ยความพึงพอใจ'],S.refl.map(r=>{const o=S.obs.find(x=>x.id===r.oid);return[tn(r.tid),o?.d,r.went,r.change,...(r.sat||[]),sat(r)?.toFixed(2)??'']})],
+  idp:[['ครู','เป้าหมาย','องค์ประกอบ','กำหนดเสร็จ','สถานะ','ภาคเรียน'],S.idp.map(i=>[tn(i.tid),i.goal,KS[i.comp],i.due,i.st,i.term])],
+  plc:[['ครู','ชั่วโมง PLC'],S.teachers.map(t=>[t.n,plcHrs(t)])]};
+ const [h,rows]=M[k];return '\ufeff'+[h,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n');
+}
+function dlFile(fn,data,type){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:type+';charset=utf-8'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('ดาวน์โหลดแล้ว')}catch(err){copy(data)}}
+async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('คัดลอกแล้ว')}catch(e){toast('คัดลอกไม่ได้ในหน้านี้')}}
+
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.sa){const t=meT();if(!t)return;const arr=(t[d.sa]||[0,0,0,0]).slice();arr[+d.i]=+d.v;await put('teachers',t.id,{...t,[d.sa]:arr})}
+ else if('ob' in d){obsDraft.tid=$('ot').value;obsDraft.sc[+d.i]=+d.v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
+ else if(d.sat){b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
+ else if(d.tagf){plcF=d.tagf;render(1)}
+ else if(d.addlink){const t=meT();let a;try{a=linkOf($(d.addlink+'L').value)}catch(err){toast(err.message);return}if(!a){toast('แปะลิงก์ก่อน');return}if(!t){toast('ยังไม่ได้ผูกชื่อครู');return}const n=$(d.addlink+'N').value.trim();if(n)a.name=n;if(await put('ev',uid(),{tid:t.id,...a,ts:Date.now()}))toast('เพิ่มลิงก์แล้ว')}
+ else if(b.id==='signout'||b.id==='signout2'||b.id==='signout3'){signOut();location.reload()}
+ else if(d.copy){copy(d.copy)}
+ else if(d.df){P.filter=d.df;render(1)}
+ else if(b.id==='devreload'){loadDev()}
+ else if(b.id==='apnew'){P.edit=true;P.form={position:'ผู้อำนวยการโรงเรียน'};render(1)}
+ else if(b.id==='apcancel'){P.edit=false;render(1)}
+ else if(d.reedit){const a=P.apps.find(x=>x.code===d.reedit);if(a){P.form={...a,docUrl:'',consent:false};P.edit=true;render(1)}}
+ else if(b.id==='ltprint'||b.id==='ltdl'){if(!/^\d{10}$/.test(P.form.code||'')||!P.form.name||!P.form.director||!P.form.esa){toast('กรอกรหัส 10 หลัก ชื่อโรงเรียน สังกัด และชื่อผู้บริหารก่อน');return}
+  if(b.id==='ltprint'){$('printArea').innerHTML=`<style>${REPCSS}${LETCSS}</style>`+letterHTML();try{await document.fonts?.ready}catch(err){}setTimeout(()=>{try{window.print()}catch(err){toast('พิมพ์จากหน้านี้ไม่ได้ ใช้ปุ่มดาวน์โหลดแทน')}},150)}
+  else dlFile(`หนังสือขอใช้งาน_${P.form.code}.html`,`<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>หนังสือขอใช้งานระบบนิเทศดิจิทัล</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap"><style>${REPCSS}${LETCSS}body{margin:0;padding:12mm 4mm;background:#fff}.bar{text-align:center;margin-bottom:12px}.bar button{font:inherit;font-size:16px;padding:8px 20px}@media print{.bar{display:none}body{padding:0}}</style></head><body><div class="bar"><button onclick="print()">พิมพ์ / บันทึกเป็น PDF</button></div>${letterHTML()}</body></html>`,'text/html')}
+ else if(d.dec){const code=d.code,reason=($('rs_'+code)?.value||'').trim(),em=($('ow_'+code)?.value||'').trim();if((d.dec==='reject'||d.dec==='suspend')&&!reason){toast('ระบุเหตุผลก่อน');$('rs_'+code)?.focus();return}if(d.dec==='owner'&&!em){toast('ใส่อีเมลผู้บริหารคนใหม่ก่อน');return}
+  b.disabled=true;try{const j=await api('decide',{code,decision:d.dec,reason,email:em});const k=P.apps.findIndex(x=>x.code===code);if(k>=0)P.apps[k]=j.app;toast({approve:'อนุมัติแล้ว ระบบสร้าง Sheet และส่งอีเมลแจ้งผู้บริหาร',reject:'บันทึกผลไม่อนุมัติแล้ว',suspend:'ระงับการใช้งานแล้ว',owner:'เปลี่ยนอีเมลผู้บริหารแล้ว'}[d.dec]);render(1)}catch(err){toast(err.message)}b.disabled=false}
+ else if(b.id==='gretry'){if(TOK)load();else startLogin()}
+ else if(b.id==='logodel'){if(await put('settings','logo',{img:''}))toast('ลบโลโก้แล้ว')}
+ else if(b.id==='sigclr'){sigDraw=false;sigData='';const c=$('sigpad');c.getContext('2d').clearRect(0,0,c.width,c.height)}
+ else if(d.sign){const t=T(d.sign),g=sigDoc(),{l,v,pass}=result(t);if(!t||!g||!pass||!canSign())return;b.disabled=true;if(await put('cert',certId(t),{tid:t.id,term:term(),oid:l.id,avg:+v.toFixed(2),level:LEVEL(v),d:today(),name:g.name,pos:g.pos,sig:g.img,ts:Date.now()}))toast('ลงนามรับรองแล้ว');b.disabled=false}
+ else if(d.print){const t=T(d.print);if(!t)return;$('printArea').innerHTML=`<style>${REPCSS}</style>`+repHTML(t);try{await document.fonts?.ready}catch(err){}setTimeout(()=>{try{window.print()}catch(err){toast('พิมพ์จากหน้านี้ไม่ได้ ใช้ปุ่มดาวน์โหลดรายงานแทน')}},150)}
+ else if(d.dlrep){const t=T(d.dlrep);if(!t)return;const fn=`รายงานนิเทศ_${t.n}_${(term()||'').replace(/[^0-9]/g,'-')}.html`.replace(/[^\p{L}\p{N}\p{M}._ -]/gu,'_');
+  const html=`<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>รายงานผลการนิเทศ ${esc(t.n)}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap"><style>${REPCSS}body{margin:0;padding:12mm 4mm;background:#fff}.bar{text-align:center;margin-bottom:12px}.bar button{font:inherit;font-size:16px;padding:8px 20px}@media print{.bar{display:none}body{padding:0}}</style></head><body><div class="bar"><button onclick="print()">พิมพ์ / บันทึกเป็น PDF</button></div>${repHTML(t)}</body></html>`;
+  dlFile(fn,html,'text/html')}
+ else if(d.csv){const txt=csvOf(d.csv),fn=`nitet_${d.csv}_${(term()||'').replace('/','-')}.csv`;dlFile(fn,txt,'text/csv')}
+ else if(d.fcopy){const t=T(d.fcopy),os=obsOf(t.id);copy(`แฟ้มการนิเทศ: ${t.n} (${t.s}) ภาคเรียน ${term()}\nนิเทศ ${os.length} ครั้ง คะแนนเฉลี่ยล่าสุด ${os.length?avg(os.at(-1).sc).toFixed(2):'-'}\nเป้าหมาย ID Plan: ${S.idp.filter(i=>i.tid===t.id).map(i=>i.goal+' ('+i.st+')').join('; ')||'-'}\nชั่วโมง PLC: ${plcHrs(t)}\n`+os.map(o=>`- ${o.d}: จุดเด่น ${o.good} / พัฒนาต่อ ${o.imp}`).join('\n'))}
+ else if(b.id==='seed'){if(S.teachers.length)return;for(const x of SAMPLE)await put('teachers',uid(),{n:x[0],s:x[1],now:x[2],want:x[3],sup:'',mentor:''});toast('เพิ่มครูตัวอย่างแล้ว')}
+ else if(b.id==='reset'){S=demo();obsDraft={tid:'',sc:[0,0,0,0],pid:''};render(1);toast('คืนค่าข้อมูลสาธิตแล้ว')}
+ else if(b.id==='copy'){const st=needStats(),sats=S.refl.map(sat).filter(x=>x!==null),engs=S.obs.map(o=>+o.eng).filter(x=>x>0);copy(`สรุปผลการนิเทศภายใน ภาคเรียน ${term()}\nครู ${S.teachers.length} คน ได้รับการนิเทศ ${new Set(S.obs.map(o=>o.tid)).size} คน รวม ${S.obs.length} ครั้ง (นัดทั้งหมด ${S.plans.length} ครั้ง)\nความต้องการจำเป็นเรียงลำดับ (PNI): ${st.map(s=>KS[s.i]+' '+s.p.toFixed(2)).join(' / ')}\nนักเรียนมีส่วนร่วมเฉลี่ย ${engs.length?Math.round(avg(engs))+'%':'-'} · ความพึงพอใจต่อการนิเทศ ${sats.length?avg(sats).toFixed(2):'-'} จาก 5\nเป้าหมาย ID Plan สำเร็จ ${S.idp.filter(i=>i.st==='สำเร็จ').length} จาก ${S.idp.length} เป้าหมาย`)}
+});
+document.addEventListener('change',async e=>{
+ const el=e.target,id=el.id,d=el.dataset;
+ if(id==='logof'){try{const img=await imgToData(el.files[0],240);if(await put('settings','logo',{img}))toast('บันทึกโลโก้แล้ว')}catch(err){toast(err.message)}return}
+ if(id==='sigf'){try{const img=await imgToData(el.files[0],900),c=$('sigpad'),x=c.getContext('2d'),im=new Image();im.onload=()=>{x.clearRect(0,0,c.width,c.height);const k=Math.min(c.width/im.width,c.height/im.height);x.drawImage(im,(c.width-im.width*k)/2,(c.height-im.height*k)/2,im.width*k,im.height*k);sigDraw=true;sigData=c.toDataURL();toast('ใส่รูปแล้ว กรอกชื่อแล้วกดบันทึกลายมือชื่อ')};im.src=img}catch(err){toast(err.message)}return}
+ if(id==='rsel'||id==='rsel2'){const v=el.value;if(v==='admin')role='admin';else{role='teacher';asT=v.slice(2)}location.hash='home';render(1)}
+ else if(id==='ot'){obsDraft.tid=el.value;obsDraft.pid='';render(1)}
+ else if(id==='op'){obsDraft.pid=el.value;obsDraft.tid=$('ot').value;render(1)}
+ else if(id==='fsel'){folioT=el.value;render(1)}
+ else if(d.st){const p=S.plans.find(x=>x.id===d.st);if(p)put('plans',p.id,{...p,st:el.value}).then(o=>o&&toast('อัปเดตสถานะแล้ว'))}
+ else if(d.idp){const i=S.idp.find(x=>x.id===d.idp);if(i)put('idp',i.id,{...i,st:el.value}).then(o=>o&&toast('อัปเดตแล้ว'))}
+ else if(d.email){const t=T(d.email),v=el.value.trim().toLowerCase();if(t&&v!==(t.email||'')){if(v&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){toast('อีเมลไม่ถูกต้อง');return}put('teachers',t.id,{...t,email:v}).then(o=>o&&toast('บันทึกอีเมลแล้ว'))}}
+ else if(d.sup){const t=T(d.sup);if(t)put('teachers',t.id,{...t,sup:el.value})}
+ else if(d.men){const t=T(d.men);if(t)put('teachers',t.id,{...t,mentor:el.value})}
+});
+document.addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.target,d=f.dataset,sb=f.querySelector('button[type=submit]');
+ const go=async fn=>{if(sb)sb.disabled=true;try{await fn()}catch(err){toast(err.message||'บันทึกไม่สำเร็จ')}if(sb)sb.disabled=false};
+ if(f.id==='tf')go(async()=>{await put('teachers',uid(),{n:$('tn').value.trim(),s:$('ts').value.trim(),email:$('te').value.trim().toLowerCase(),now:[0,0,0,0],want:[0,0,0,0],sup:'',mentor:''});toast('เพิ่มครูแล้ว')});
+ if(f.id==='pf')go(async()=>{if(!$('pt').value){toast('เพิ่มรายชื่อครูก่อน');return}await put('plans',uid(),{tid:$('pt').value,d:$('pd').value,m:$('pm').value,f:+$('pfc').value,st:'นัดแล้ว',term:term()});toast('บันทึกนัดแล้ว')});
+ if(f.id==='if')go(async()=>{const t=meT();if(!t)return;await put('idp',uid(),{tid:t.id,goal:$('ig').value.trim(),comp:+$('ic').value,due:$('idd').value,st:'ยังไม่เริ่ม',term:term()});toast('เพิ่มเป้าหมายแล้ว')});
+ if(f.id==='sf')go(async()=>{await put('settings','main',{...stM(),id:undefined,term:$('sterm').value.trim(),school:$('sschool').value.trim(),pass:+$('spass').value});toast('บันทึกแล้ว')});
+ if(f.id==='apf')go(async()=>{if(!P.form.consent){toast('ต้องยอมรับข้อตกลงก่อนส่งคำขอ');return}const j=await api('apply',{data:{...P.form,consent:true}});const k=P.apps.findIndex(x=>x.code===j.app.code);if(k>=0)P.apps[k]=j.app;else P.apps.unshift(j.app);P.edit=false;toast('ส่งคำขอแล้ว ผู้พัฒนาจะแจ้งผลทางอีเมล');render(1);scrollTo(0,0)});
+ if(f.id==='adf')go(async()=>{const emails=$('ade').value.split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(x=>x.includes('@'));if(await put('settings','admins',{emails}))toast('บันทึกรายชื่อผู้นิเทศร่วมแล้ว')});
+ if(f.id==='sgf')go(async()=>{const c=$('sigpad'),img=sigDraw?c.toDataURL('image/png'):sigDoc()?.img;if(!img){toast('เซ็นชื่อในกรอบก่อน');return}const name=$('sgn').value.trim();if(!name){toast('กรอกชื่อ-สกุลผู้บริหาร');return}if(await put('sig','main',{img,name,pos:$('sgp').value.trim()||'ผู้อำนวยการโรงเรียน',ts:Date.now()})){sigDraw=false;sigData='';toast('บันทึกลายมือชื่อแล้ว')}});
+ if(d.pre)go(async()=>{const p=S.plans.find(x=>x.id===d.pre),a=await att('pl_'+d.pre,'pl_'+d.pre+'L');await put('pre',uid(),{pid:p.id,tid:p.tid,obj:$('po_'+d.pre).value.trim(),ask:$('pa_'+d.pre).value.trim(),...(a||{}),ts:Date.now()});toast('ส่งข้อมูลก่อนนิเทศแล้ว')});
+ if(d.refl)go(async()=>{const o=S.obs.find(x=>x.id===d.refl),sv=SATQ.map((q,i)=>+(f.querySelector(`[data-sat][data-i="${i}"].on`)?.dataset.v||0));if(sv.some(v=>!v)){toast('ให้คะแนนความพึงพอใจให้ครบ 3 ข้อ');return}await put('refl',uid(),{oid:o.id,tid:o.tid,went:$('rw_'+d.refl).value.trim(),change:$('rc_'+d.refl).value.trim(),sat:sv,ts:Date.now()});toast('ขอบคุณสำหรับการสะท้อนคิด')});
+ if(f.id==='of')go(async()=>{const tid=$('ot').value;if(!tid){toast('เลือกครูก่อน');return}if(obsDraft.sc.some(v=>!v)){toast('ให้คะแนนให้ครบ 4 ด้าน');return}
+  const work=[];for(let i=0;i<3;i++){if($('ow'+i)?.files?.[0])toast('กำลังอัปโหลดผลงาน…');const a=await att('ow'+i,'ow'+i+'L');if(a)work.push({lv:LV[i],...a})}
+  const pid=$('op').value,eng=$('oe').value===''?null:Math.max(0,Math.min(100,+$('oe').value));
+  const ok=await put('obs',uid(),{pid,tid,d:$('od').value,sc:obsDraft.sc.slice(),eng,q1:$('oq1').value,q2:$('oq2').value,good:$('og').value||'-',imp:$('oi').value||'-',agree:$('oa').value,work,ts:Date.now(),term:term()});if(!ok)return;
+  const p=S.plans.find(x=>x.id===pid)||S.plans.find(x=>x.tid===tid&&x.st==='นัดแล้ว');if(p&&p.st!=='นิเทศแล้ว')await put('plans',p.id,{...p,st:'นิเทศแล้ว'});
+  obsDraft={tid:'',sc:[0,0,0,0],pid:''};f.reset();folioT=tid;location.hash='folio';toast('บันทึกแล้ว ครูเห็นข้อมูลย้อนกลับทันที')});
+ if(f.id==='cf')go(async()=>{const text=$('ct').value.trim();if(!text)return;const tag=$('ctag').value,hrs=tag==='บันทึกประชุม PLC'?+($('chrs').value||0):0,a=await att('cfile','cfileL');
+  const t=role==='teacher'?meT():null,row={text,tag,hrs,ts:Date.now(),tid:t?.id||'',...(a||{})};if(!live)row.who=role==='admin'?'ผู้บริหาร':t?.n;
+  f.reset();await put('plc',uid(),row);toast('โพสต์แล้ว')});
+});
+addEventListener('hashchange',()=>render(1));
+
+const msg=(t,w)=>{const b=$('banner');b.className='banner'+(w?' w':'');b.innerHTML=t};
+const jwtExp=t=>{try{const p=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(atob(p)).exp*1000}catch(e){return 0}};
+let MODE='demo';const P={me:null,apps:[],form:{position:'ผู้อำนวยการโรงเรียน'},edit:false,filter:'pending',err:''};
+function signOut(){try{localStorage.removeItem('nitet_tok')}catch(e){}TOK=null;try{google.accounts.id.disableAutoSelect()}catch(e){}}
+async function api(op,extra){
+ if(!TOK||jwtExp(TOK)<Date.now()+30000){signOut();msg('หมดเวลาการเข้าสู่ระบบ กรุณาเข้าสู่ระบบอีกครั้ง (ข้อมูลที่เพิ่งกรอกอาจต้องกรอกใหม่)<div id="gbtn" style="margin-top:8px"></div>',1);startLogin();throw new Error('กรุณาเข้าสู่ระบบอีกครั้ง')}
+ let j;try{const r=await fetch(CFG.api,{method:'POST',body:JSON.stringify({op,token:TOK,s:CFG.code,...(extra||{})})});j=await r.json()}catch(e){throw new Error('เชื่อมต่อระบบไม่ได้ ตรวจสอบอินเทอร์เน็ต')}
+ if(!j.ok){if(j.error==='auth'){signOut();msg('กรุณาเข้าสู่ระบบอีกครั้ง<div id="gbtn" style="margin-top:8px"></div>',1);startLogin();throw new Error('กรุณาเข้าสู่ระบบอีกครั้ง')}throw new Error(j.error||'เกิดข้อผิดพลาด')}
+ return j;
+}
+async function load(quiet){
+ if(!TOK)return;
+ try{const j=await api('load');ME=j.me||{role:'none'};owner=ME.role==='owner';admin=owner||ME.role==='admin';
+  const D=j.data||{};S=Object.fromEntries(COLS.map(c=>[c,Array.isArray(D[c])?D[c]:[]]));
+  if(!live){live=true;role=admin?'admin':'teacher'}
+  if(!admin)role='teacher';
+  msg(ME.role==='none'?`บัญชี <b>${esc(ME.email)}</b> ยังไม่ได้รับสิทธิ์ใช้งานระบบของโรงเรียนนี้ แจ้งผู้บริหารให้เพิ่มอีเมลของคุณ แล้วรีเฟรชหน้านี้ <button id="signout2" style="margin-left:6px">ใช้บัญชีอื่น</button>`:`เชื่อมต่อแล้ว · ${esc(stM().school?'โรงเรียน'+stM().school:CFG.school)}`,ME.role==='none');
+  render(!quiet);
+ }catch(e){if(!quiet&&TOK)msg('โหลดข้อมูลไม่สำเร็จ: '+esc(e.message)+' <button id="gretry" style="margin-left:6px">ลองอีกครั้ง</button>',1)}
+}
+async function loadMe(){try{const j=await api('me');P.me=j;P.apps=j.apps||[];msg('เข้าสู่ระบบแล้ว · '+esc(j.email));P.form.email=j.email}catch(e){if(TOK)msg('โหลดข้อมูลไม่สำเร็จ: '+esc(e.message)+' <button id="gretry">ลองอีกครั้ง</button>',1)}render(1)}
+async function loadDev(){try{const m=await api('me');P.me=m;if(!m.dev){msg('บัญชี <b>'+esc(m.email)+'</b> ไม่ใช่ผู้พัฒนาระบบ <button id="signout2" style="margin-left:6px">ใช้บัญชีอื่น</button>',1);render(1);return}const j=await api('apps');P.apps=j.apps||[];msg('ผู้พัฒนาระบบ · '+esc(m.email))}catch(e){if(TOK)msg('โหลดข้อมูลไม่สำเร็จ: '+esc(e.message)+' <button id="gretry">ลองอีกครั้ง</button>',1)}render(1)}
+const afterLogin=()=>MODE==='school'?load():MODE==='apply'?loadMe():MODE==='dev'?loadDev():null;
+function gbtn(){const el=$('gbtn');if(el&&self.google?.accounts?.id&&!el.childElementCount)try{google.accounts.id.renderButton(el,{theme:'filled_blue',size:'large',text:'signin_with',shape:'pill',locale:'th'})}catch(e){}}
+let gisInit=false;
+function startLogin(){
+ if(!CFG.clientId){msg('ผู้ดูแลระบบยังไม่ได้ใส่ clientId ในไฟล์ config.json',1);return}
+ const go=()=>{try{if(!gisInit){google.accounts.id.initialize({client_id:CFG.clientId,auto_select:true,cancel_on_tap_outside:false,callback:r=>{TOK=r.credential;try{localStorage.setItem('nitet_tok',TOK)}catch(e){}msg('กำลังโหลดข้อมูล…');afterLogin()}});gisInit=true}gbtn();google.accounts.id.prompt()}catch(e){msg('เปิดหน้าเข้าสู่ระบบไม่ได้: '+esc(e.message),1)}};
+ if(self.google?.accounts?.id)return go();
+ if(document.getElementById('gis'))return;
+ const sc=document.createElement('script');sc.id='gis';sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=go;sc.onerror=()=>{sc.remove();msg('โหลดระบบเข้าสู่ระบบของ Google ไม่ได้ ตรวจสอบอินเทอร์เน็ต <button id="gretry" style="margin-left:6px">ลองอีกครั้ง</button>',1)};document.head.appendChild(sc);
+}
+const shell=(title,sub,links)=>{$('side').innerHTML=`<div class="brand"><span class="dot">น</span>นิเทศดิจิทัล</div>${(links||[]).map(([h,l,ic])=>`<a href="${h}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[ic]}</svg><span>${l}</span></a>`).join('')}<div class="role">${TOK&&P.me?`<p style="margin:0 0 8px;overflow-wrap:anywhere">${esc(P.me.email)}</p><button id="signout" style="width:100%">ออกจากระบบ</button>`:''}</div>`;$('bot').innerHTML='';$('mrole').innerHTML=TOK&&P.me?`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:13px;color:var(--soft)"><span style="overflow-wrap:anywhere">${esc(P.me.email)}</span><button id="signout3" style="min-height:36px;padding:0 10px;font-size:14px;flex:none">ออกจากระบบ</button></div>`:'';$('ttl').textContent=title;$('sub').textContent=sub;$('foot').textContent=''};
+const homeLinks=[['?home','หน้าหลัก','home'],['?apply','สมัครใช้งาน','plan'],['?demo','ทดลองโหมดสาธิต','observe']];
+const loginCard=(h,p)=>`<div class="box" style="max-width:560px"><h2>${h}</h2><p>${p}</p><div id="gbtn" style="min-height:48px;margin:16px 0"></div><p class="muted">ระบบใช้อีเมลเพื่อยืนยันตัวตนเท่านั้น</p></div>`;
+function gate(){shell('เข้าสู่ระบบ',CFG.school||'ระบบนิเทศภายในสถานศึกษา');$('view').innerHTML=loginCard(esc(CFG.school?'โรงเรียน'+CFG.school:'ระบบนิเทศภายใน'),'เข้าสู่ระบบด้วยบัญชี Gmail ที่ผู้บริหารเพิ่มไว้ในระบบ')+`<p class="muted" style="margin-top:14px"><a href="?home">ไม่ใช่โรงเรียนนี้? กลับหน้าหลัก</a></p>`;gbtn()}
+function pageLanding(){
+ shell('นิเทศดิจิทัล','ระบบนิเทศภายในยุคดิจิทัล เพื่อยกระดับการจัดการเรียนรู้เชิงรุก',homeLinks);
+ return `<div class="band" style="grid-template-columns:1fr"><div style="padding:18px 20px"><b style="font-size:26px">ระบบนิเทศภายในครบวงจรสำหรับโรงเรียน</b><span style="font-size:15px;display:block;margin-top:8px">วิเคราะห์ความต้องการ → วางแผนนิเทศ → สังเกตการสอนแบบคลินิก → ติดตาม รับรองผล และรายงาน · ใช้ได้ทั้งคอมพิวเตอร์ แท็บเล็ต และมือถือ</span></div></div>
+ <div class="grid"><div class="box"><h2>สมัครใช้งานสำหรับโรงเรียน</h2><p>ผู้บริหารหรือผู้ดูแลระบบของโรงเรียนกรอกข้อมูล พิมพ์หนังสือขอใช้งาน แล้วส่งให้ผู้พัฒนาพิจารณา เมื่ออนุมัติแล้วจะได้ลิงก์ของโรงเรียนทางอีเมล</p><p><a href="?apply"><button class="pri">สมัครหรือตรวจสอบสถานะคำขอ</button></a></p></div>
+ <div class="box"><h2>ทดลองใช้ก่อน</h2><p>ดูการทำงานทุกเมนูด้วยข้อมูลตัวอย่าง ไม่ต้องเข้าสู่ระบบ ข้อมูลไม่ถูกบันทึก</p><p><a href="?demo"><button>เปิดโหมดสาธิต</button></a></p></div></div>
+ <div class="box"><h2>ครูและผู้นิเทศ</h2><p class="muted" style="margin:0">ใช้ลิงก์ของโรงเรียนที่ผู้บริหารส่งให้ ลิงก์จะลงท้ายด้วย <b>?s=รหัสโรงเรียน</b> · ผู้พัฒนาระบบเข้าหน้าพิจารณาอนุมัติได้ที่ <a href="?dev">?dev</a></p></div>`;
+}
+const AF=[['code','รหัสสถานศึกษา 10 หลัก','numeric','เช่น 1036xxxxxx'],['name','ชื่อโรงเรียน (ไม่ต้องพิมพ์คำว่าโรงเรียน)','text','เช่น บ้านหนองบัว'],['esa','สังกัด','text','เช่น สพป.ชัยภูมิ เขต 1'],['province','จังหวัด','text','เช่น ชัยภูมิ'],['director','ชื่อ-สกุลผู้บริหาร','text','เช่น นายวีระชัย หาญมะโน'],['position','ตำแหน่ง','text',''],['phone','เบอร์โทรศัพท์','tel',''],['size','จำนวนครูโดยประมาณ (คน)','numeric','']];
+const STP={pending:'',approved:'ok',rejected:'w',suspended:'w'};
+function appCard(a,dev){
+ const det=`<div class="kv" style="margin:8px 0"><span class="muted">รหัส</span><span>${esc(a.code)}</span><span class="muted">สังกัด</span><span>${esc(a.esa)} · ${esc(a.province)}</span><span class="muted">ผู้บริหาร</span><span>${esc(a.director)} (${esc(a.position)})</span><span class="muted">ติดต่อ</span><span>${esc(a.email)} · ${esc(a.phone)}</span><span class="muted">ครู</span><span>${esc(a.size)} คน</span><span class="muted">สมัครเมื่อ</span><span>${a.appliedAt?new Date(a.appliedAt).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):'-'}</span></div>`;
+ const doc=`<a href="${esc(a.docUrl)}" target="_blank" rel="noopener">🔗 เปิดหนังสือขอใช้งาน</a>`;
+ const link=a.link?`<div class="f2" style="margin-top:10px;align-items:center"><input readonly value="${esc(a.link)}" aria-label="ลิงก์โรงเรียน"><button data-copy="${esc(a.link)}">คัดลอกลิงก์โรงเรียน</button></div>`:'';
+ let act='';
+ if(dev){
+  const rs=`<div style="margin-top:10px"><label for="rs_${esc(a.code)}">เหตุผล / หมายเหตุถึงโรงเรียน</label><textarea id="rs_${esc(a.code)}" rows="2" placeholder="จำเป็นเมื่อไม่อนุมัติหรือระงับ"></textarea></div>`;
+  if(a.status==='pending')act=rs+`<div class="f2" style="margin-top:10px"><button class="pri" data-dec="approve" data-code="${esc(a.code)}">อนุมัติ</button><button data-dec="reject" data-code="${esc(a.code)}">ไม่อนุมัติ</button></div>`;
+  else if(a.status==='approved')act=link+`<p style="margin:10px 0 0"><a href="${esc(a.sheetUrl)}" target="_blank" rel="noopener">เปิด Google Sheets ของโรงเรียน</a></p>`+rs+`<div class="f2" style="margin-top:10px"><button data-dec="suspend" data-code="${esc(a.code)}">ระงับการใช้งาน</button><button data-dec="owner" data-code="${esc(a.code)}">เปลี่ยนอีเมลผู้บริหาร</button></div><input id="ow_${esc(a.code)}" type="email" placeholder="อีเมลผู้บริหารคนใหม่ (ใช้กับปุ่มเปลี่ยนอีเมล)" style="margin-top:8px" aria-label="อีเมลผู้บริหารคนใหม่">`;
+  else act=rs+`<div class="f2" style="margin-top:10px"><button class="pri" data-dec="approve" data-code="${esc(a.code)}">${a.status==='suspended'?'เปิดใช้งานอีกครั้ง':'อนุมัติ'}</button></div>`;
+ }else{
+  if(a.status==='approved')act=link+`<div class="f2" style="margin-top:10px"><a href="${esc(a.link)}"><button class="pri" style="width:100%">เข้าระบบของโรงเรียน</button></a><a href="${esc(a.sheetUrl)}" target="_blank" rel="noopener"><button style="width:100%">เปิด Google Sheets ของโรงเรียน</button></a></div>`;
+  else if(a.status==='pending')act='<p class="muted">ผู้พัฒนาจะพิจารณาและแจ้งผลทางอีเมล</p>';
+  else if(a.status==='rejected')act=`<button data-reedit="${esc(a.code)}">แก้ไขแล้วส่งคำขอใหม่</button>`;
+  else act='<p class="muted">ติดต่อผู้พัฒนาระบบ</p>';
+ }
+ return `<div class="box"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="margin:0">โรงเรียน${esc(a.name)}</h2><span class="pill ${STP[a.status]||''}">${esc(a.statusText)}</span></div>${det}${a.reason?`<p class="banner w" style="margin:8px 0">${a.status==='approved'?'หมายเหตุ':'เหตุผล'}: ${esc(a.reason)}</p>`:''}<p style="margin:6px 0">${doc}</p>${act}</div>`;
+}
+const fv=k=>esc(P.form[k]??'');
+function pageApply(){
+ shell('สมัครใช้งาน','สำหรับผู้บริหารหรือผู้ดูแลระบบของโรงเรียน',homeLinks);
+ if(!TOK||!P.me)return loginCard('เข้าสู่ระบบก่อนสมัคร','ใช้ Gmail ของผู้บริหารโรงเรียน บัญชีนี้จะเป็นผู้บริหาร (เจ้าของระบบ) ของโรงเรียน ลงนามรับรองผลได้ และได้รับสิทธิ์เปิดดู Google Sheets ของโรงเรียน');
+ const list=P.apps.map(a=>appCard(a,false)).join('');
+ const showForm=!P.apps.length||P.edit;
+ const f=showForm?`<form class="box form" id="apf"><h2>${P.edit&&P.form.code?'แก้ไขคำขอ':'ขั้นที่ 1 กรอกข้อมูลโรงเรียน'}</h2><div class="f2">${AF.map(([k,l,im,ph])=>`<div><label for="af_${k}">${l}</label><input id="af_${k}" data-af="${k}" inputmode="${im}" value="${fv(k)}" placeholder="${ph}"${k==='code'?' maxlength="10"':''}></div>`).join('')}</div><p class="muted" style="margin:0">อีเมลผู้บริหาร: <b>${esc(P.me.email)}</b> (บัญชีที่เข้าสู่ระบบอยู่)</p>
+ <h2 style="margin-top:8px">ขั้นที่ 2 พิมพ์หนังสือขอใช้งาน</h2><p class="muted" style="margin:0">ระบบสร้างหนังสือจากข้อมูลขั้นที่ 1 ให้ผู้บริหารลงนาม แล้วสแกนหรือถ่ายรูปเก็บใน Google Drive</p><div class="f2"><button type="button" id="ltprint">พิมพ์หนังสือขอใช้งาน</button><button type="button" id="ltdl">ดาวน์โหลดหนังสือ (เปิดแล้วพิมพ์ / บันทึก PDF)</button></div>
+ <h2 style="margin-top:8px">ขั้นที่ 3 แนบลิงก์หนังสือที่ลงนามแล้ว</h2><div><label for="af_docUrl">ลิงก์ไฟล์หนังสือใน Google Drive</label><input id="af_docUrl" data-af="docUrl" inputmode="url" value="${fv('docUrl')}" placeholder="https://drive.google.com/file/d/…"></div>${hintL}
+ <label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px"><input type="checkbox" id="af_consent" data-af="consent" style="width:22px;min-height:22px;margin-top:2px"${P.form.consent?' checked':''}> <span>ยอมรับข้อตกลงการใช้งานตามที่ระบุในหนังสือขอใช้งาน รวมถึงการจัดเก็บข้อมูลใน Google Drive ของผู้พัฒนา และการแจ้งครูตาม พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล</span></label>
+ <button class="pri" type="submit">ส่งคำขอใช้งาน</button>${P.apps.length?'<button type="button" id="apcancel">ยกเลิก</button>':''}</form>`:`<p><button id="apnew">สมัครโรงเรียนเพิ่ม</button></p>`;
+ return `${P.apps.length?`<h2 style="margin:0 0 12px">คำขอของฉัน</h2><div class="grid">${list}</div>`:''}${f}`;
+}
+function pageDev(){
+ shell('ผู้พัฒนาระบบ','พิจารณาคำขอใช้งานของโรงเรียน',[['?home','หน้าหลัก','home'],['?dev','คำขอใช้งาน','track']]);
+ if(!TOK||!P.me)return loginCard('เข้าสู่ระบบผู้พัฒนา','ใช้ Gmail บัญชีเดียวกับที่ติดตั้งระบบกลาง (Apps Script)');
+ if(!P.me.dev)return '';
+ const n=s=>P.apps.filter(a=>a.status===s).length,F=P.filter;
+ const tabs=[['pending','รอพิจารณา'],['approved','อนุมัติแล้ว'],['rejected','ไม่อนุมัติ'],['suspended','ระงับ'],['all','ทั้งหมด']];
+ const rows=P.apps.filter(a=>F==='all'||a.status===F);
+ return `<div class="band"><div><b>${n('pending')}</b><span>รอพิจารณา</span></div><div><b>${n('approved')}</b><span>อนุมัติแล้ว</span></div><div><b>${n('rejected')}</b><span>ไม่อนุมัติ</span></div><div><b>${P.apps.filter(a=>a.status==='approved').reduce((x,a)=>x+(+a.size||0),0)}</b><span>ครูในโรงเรียนที่อนุมัติ (โดยประมาณ)</span></div></div>
+ <div class="seg" style="flex-wrap:wrap;margin-bottom:14px">${tabs.map(([k,l])=>`<button type="button" data-df="${k}" class="${F===k?'on':''}" style="padding:0 14px">${l}${k!=='all'?' ('+n(k)+')':''}</button>`).join('')}<button type="button" id="devreload" style="padding:0 14px">รีเฟรช</button></div>
+ <div class="grid">${rows.map(a=>appCard(a,true)).join('')||'<p class="muted">ไม่มีคำขอในหมวดนี้</p>'}</div>`;
+}
+function letterHTML(){
+ const f=P.form,d=v=>esc(v||'..............................');
+ return `<div class="rep letter"><p style="display:flex;justify-content:space-between"><span>ที่ ......................................</span><span style="text-align:left">โรงเรียน${d(f.name)}<br>จังหวัด${d(f.province)}</span></p>
+ <p style="text-align:center;margin:14px 0">วันที่ .......... เดือน ................................ พ.ศ. ..........</p>
+ <p><b>เรื่อง</b>&nbsp;&nbsp;ขออนุญาตใช้งานระบบนิเทศดิจิทัล</p><p><b>เรียน</b>&nbsp;&nbsp;${esc(CFG.devName||'ผู้พัฒนาระบบนิเทศดิจิทัล')}${CFG.devTitle?' '+esc(CFG.devTitle):''}</p>
+ <p class="ind">ด้วยโรงเรียน${d(f.name)} รหัสสถานศึกษา ${d(f.code)} สังกัด${d(f.esa)} มีความประสงค์จะใช้งานระบบนิเทศดิจิทัล เพื่อบริหารการนิเทศภายในและยกระดับการจัดการเรียนรู้เชิงรุกของครูในสถานศึกษา ซึ่งมีครูผู้ใช้งานประมาณ ${d(f.size)} คน</p>
+ <p class="ind">โรงเรียนรับทราบและยินยอมปฏิบัติตามข้อตกลงการใช้งาน ดังนี้</p>
+ <p class="ind">1. ข้อมูลการนิเทศของโรงเรียนจัดเก็บใน Google Sheets และ Google Drive ที่ผู้พัฒนาสร้างขึ้น และแชร์ให้ผู้บริหารโรงเรียนเปิดดูและดาวน์โหลดได้</p>
+ <p class="ind">2. ข้อมูลใช้เพื่อการนิเทศภายในและการพัฒนาครูของโรงเรียนเท่านั้น ผู้พัฒนาจะไม่เปิดเผยข้อมูลรายบุคคลแก่บุคคลภายนอก และอาจใช้ข้อมูลสรุปภาพรวมที่ไม่ระบุตัวบุคคลเพื่อการวิจัยและพัฒนาระบบ</p>
+ <p class="ind">3. โรงเรียนจะแจ้งครูให้ทราบถึงการเก็บและใช้ข้อมูลตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 และจะไม่บันทึกข้อมูลที่ระบุตัวนักเรียน</p>
+ <p class="ind">4. โรงเรียนขอยกเลิกการใช้งานและขอให้ลบข้อมูลได้ โดยแจ้งเป็นลายลักษณ์อักษร</p>
+ <p class="ind">ผู้ประสานงาน ${d(f.director)} โทรศัพท์ ${d(f.phone)} อีเมล ${d(P.me?.email)}</p>
+ <p class="ind">จึงเรียนมาเพื่อโปรดพิจารณาอนุญาต</p>
+ <div style="margin:22px 0 0 50%;text-align:center"><p>ขอแสดงความนับถือ</p><p style="margin-top:28px">(ลงชื่อ) ..........................................</p><p>(${d(f.director)})</p><p>${d(f.position)}</p></div></div>`;
+}
+const LETCSS=`.letter{font-size:15pt;line-height:1.4}.letter p{margin:3px 0}.letter .ind{text-indent:2.5em}`;
+async function boot(){
+ const q=new URLSearchParams(location.search),demoMsg=()=>{MODE='demo';msg('โหมดสาธิต: ใช้ข้อมูลตัวอย่าง ไม่ได้บันทึกจริง · <a href="?home">กลับหน้าหลัก</a>');render(1)};
+ if(q.has('demo'))return demoMsg();
+ if(q.has('home')){try{localStorage.removeItem('nitet_school')}catch(e){}}
+ let cfg={};try{cfg=await (await fetch('config.json',{cache:'no-store'})).json()}catch(e){}
+ CFG.clientId=cfg.clientId&&!/^ใส่/.test(cfg.clientId)?cfg.clientId:'';CFG.devName=cfg.devName||'';CFG.devTitle=cfg.devTitle||'';
+ CFG.api=cfg.api||'';
+ const okApi=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(CFG.api)||(location.hostname==='localhost'&&/^http:\/\/localhost(:\d+)?\//.test(CFG.api));
+ let code=q.get('s')||'';
+ if(!code&&!q.has('apply')&&!q.has('dev')&&!q.has('home')){try{code=localStorage.getItem('nitet_school')||''}catch(e){}}
+ MODE=q.has('dev')?'dev':q.has('apply')?'apply':code?'school':'landing';
+ if(MODE==='landing'){msg('ยินดีต้อนรับ');render(1);return}
+ if(!okApi){msg('ผู้ดูแลระบบยังไม่ได้ตั้งค่า api ในไฟล์ config.json · <a href="?demo">ดูโหมดสาธิต</a>',1);MODE='landing';render(1);return}
+ if(MODE==='school'){
+  if(!/^\d{10}$/.test(code)){msg('ลิงก์ไม่ถูกต้อง รหัสโรงเรียนต้องเป็นตัวเลข 10 หลัก',1);MODE='landing';render(1);return}
+  CFG.code=code;let inf={};try{inf=await (await fetch(CFG.api,{method:'POST',body:JSON.stringify({op:'info',s:code})})).json()}catch(e){}
+  if(inf.status!=='approved'){try{localStorage.removeItem('nitet_school')}catch(e){}const t={none:'ไม่พบโรงเรียนรหัสนี้ในระบบ ตรวจสอบลิงก์อีกครั้ง',pending:'โรงเรียนนี้อยู่ระหว่างรอผู้พัฒนาอนุมัติ',rejected:'คำขอของโรงเรียนนี้ยังไม่ได้รับอนุมัติ ผู้บริหารตรวจสอบได้ที่หน้าสมัครใช้งาน',suspended:'โรงเรียนนี้ถูกระงับการใช้งานชั่วคราว ติดต่อผู้พัฒนาระบบ'}[inf.status]||'เชื่อมต่อระบบไม่ได้ ลองใหม่อีกครั้ง';msg(t+' · <a href="?apply">หน้าสมัครใช้งาน</a>',1);MODE='landing';render(1);return}
+  CFG.school=inf.name||'';try{localStorage.setItem('nitet_school',code)}catch(e){}
+  if(!q.get('s'))history.replaceState(null,'','?s='+encodeURIComponent(code)+location.hash);
+  document.title='นิเทศดิจิทัล · โรงเรียน'+CFG.school;
+ }
+ render(1);
+ try{TOK=localStorage.getItem('nitet_tok')}catch(e){}
+ if(TOK&&jwtExp(TOK)>Date.now()+60000){msg('กำลังโหลดข้อมูล…');await afterLogin()}else{TOK=null;msg('กรุณาเข้าสู่ระบบ');startLogin()}
+ if(MODE==='school')setInterval(()=>{if(live&&TOK&&!busy&&document.visibilityState==='visible')load(true)},120000);
+}
+boot();
+}
+</script>
+</body>
+</html>
